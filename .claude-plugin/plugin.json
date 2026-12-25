@@ -1,0 +1,10 @@
+{
+  "name": "hanjang-calendar",
+  "version": "1.0.0",
+  "description": "구독과 모임을 한 장에 모아 보는 플래너. 공지나 결제 문자를 붙여 넣으면 들어가고, 구글 캘린더로 보낼 수 있습니다.",
+  "author": { "name": "UCHAL", "url": "https://github.com/woocheol33" },
+  "homepage": "https://github.com/woocheol33/hanjang-calendar",
+  "repository": "https://github.com/woocheol33/hanjang-calendar",
+  "license": "MIT",
+  "keywords": ["calendar", "달력", "구독", "모임", "ics", "korean"]
+}

@@ -1,0 +1,27 @@
+/* 넣기 창: 여러 건을 한 번에 읽었을 때 보이는 카드 */
+.many .ta { height: 92px; min-height: 0; }
+.mc-h { margin: 0 4px 12px; }
+.mc-h strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.mc-h span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink2); }
+.mcards { display: grid; gap: 10px; }
+.mcard { background: #fff; border: 1.5px solid var(--line); border-radius: 24px; scroll-margin-top: 8px; }
+.mcard.open { border-color: var(--ink); }
+.mc-top { display: flex; align-items: flex-start; gap: 6px; padding: 12px 12px 12px 14px; }
+.mc-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; text-align: left; }
+.mc-main .bd { --bd: 36px; box-shadow: none; flex: none; margin-top: 2px; }
+.mc-txt { flex: 1; min-width: 0; display: block; }
+.mc-t { display: block; font-size: 16px; font-weight: 650; letter-spacing: -.01em; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.mc-s { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--ink2); overflow-wrap: anywhere; }
+.mc-s.soft { font-size: 13px; color: #77706a; }
+.mc-miss { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 10px; background: #FFF0A8; color: var(--ink); font-size: 13px; font-weight: 600; }
+.mc-side { flex: none; display: grid; gap: 6px; }
+.mc-btn { min-height: 38px; min-width: 62px; padding: 0 12px; border-radius: 19px; background: var(--wall); color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.mcard.off { background: var(--wall); border-color: transparent; }
+.mcard.off .mc-main { cursor: default; } .mcard.off .mc-main .bd { opacity: .45; } .mcard.off .mc-t, .mcard.off .mc-s { color: var(--ink3); }
+.mcard.off .mc-t { text-decoration: line-through; }
+.mcard.off .mc-btn { background: #fff; }
+.mc-body { padding: 4px 14px 16px; border-top: 1.5px solid var(--soft); }
+.mc-body .read-h { margin-top: 12px; }
+.mc-done { margin-top: 14px; }
+.read.fresh .mcard { animation: cap-in 420ms cubic-bezier(.2,.8,.2,1) both; }
+.read.fresh .mcard:nth-child(2) { animation-delay: 60ms; } .read.fresh .mcard:nth-child(n+3) { animation-delay: 120ms; }

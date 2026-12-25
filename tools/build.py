@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""src/의 조각을 파일 하나로 묶는다.
+  skills/hanjang-calendar/assets/index.html  Claude가 자료를 넣어 건네는 달력 (인터넷 요청 없음)
+  docs/index.html                            주소로 여는 달력 (홈 화면에 추가, 인터넷 없이 열기)
+쓰는 법: python3 tools/build.py        --check 를 붙이면 지금 파일이 최신인지 확인만 한다."""
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+PWA = '<meta name="hanjang-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-192.png">'
+
+
+# 글자열, 정규식, 설명은 통째로 집어 그대로 두고, 그 밖에서 부호 옆 빈칸과 ; { , ( 뒤의 줄바꿈만 뺀다
+JS = re.compile(r"""'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|/\*.*?\*/|//[^\n]*|(?P<re>/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/[a-z]*)|(?P<sp>[ \t]+)|(?P<w>[\w$]+)|(?P<p>.)""", re.S)
+
+
+def squeeze(s):
+    out, prev, i = [], "", 0  # prev: 바로 앞의 빈칸 아닌 조각
+    while i < len(s):
+        m = JS.match(s, i)
+        if m.group("re") and (re.match(r"[\w$)\]]", prev[-1:]) and prev not in ("return", "typeof", "case", "in", "of")):
+            tok = "/"  # 나누기
+        elif m.group("sp"):
+            i = m.end()
+            if not (prev[-1:] in tuple(",;:=(){}[]?|&<>!*") or s[i:i + 1] in tuple(",;:=(){}[]?|&<>*") or any(prev == c != s[i:i + 1] or prev != c == s[i:i + 1] != s[i + 1:i + 2] for c in "+-")):  # a + +b는 붙이지 않는다
+                out.append(" ")
+            continue
+        elif m.group(0) == "\n" and (prev in ("", "\n") or prev in tuple(";{,(")):  # 문장이 끝났거나 아직 안 끝난 것이 분명한 줄바꿈
+            i = m.end()
+            continue
+        else:
+            tok = m.group(0)
+        out.append(tok)
+        prev, i = tok, i + len(tok)
+    return "".join(out)
+
+
+def page(pwa):
+    t = (SRC / "index.template.html").read_text(encoding="utf-8")
+    parts = {"/*FONTS*/": "fonts.css", "/*CSS*/": "style.css", "/*CORE*/": "core.js", "/*APP*/": "app.js"}
+    for mark, name in parts.items():
+        body = (SRC / name).read_text(encoding="utf-8").rstrip()
+        if name == "style.css":  # 여러 건 목록 모양은 따로 두고 뒤에 이어 붙인다
+            body += "\n" + (SRC / "multi.css").read_text(encoding="utf-8").rstrip()
+        if name != "fonts.css":  # 설명만 적힌 줄은 src에 두고 묶은 파일에서는 뺀다
+            body = re.sub(r"^[ \t]*(//[^\n]*|/\*(?:(?!\*/)[^\n])*\*/[ \t]*)\n", "", body, flags=re.M)
+            if name.endswith(".js"):  # 여러 줄 설명도 src에만 둔다
+                body = re.sub(r"^[ \t]*/\*(?:(?!\*/)[\s\S])*\*/[ \t]*\n", "", body, flags=re.M)
+            body = re.sub(r"^[ \t]+", "", body, flags=re.M)  # 줄 앞 빈칸도 뺀다. 여러 줄에 걸친 글자열은 쓰지 않는다
+        if name == "style.css":  # 중괄호와 세미콜론 옆 빈칸은 없어도 같은 모양이다
+            body = re.sub(r"[ \t]*([{};])[ \t]+", r"\1", body)
+            body = re.sub(r"[ \t]+\{", "{", body)
+            body = re.sub(r"(\"[^\"\n]*\"|'[^'\n]*')|([:,])[ \t]+", lambda m: m.group(1) or m.group(2), body)  # 따옴표 안은 그대로 둔다
+        if name.endswith(".js"):  # 줄 끝 설명도 뺀다. 따옴표가 있으면 글자열일 수 있어, 한글 설명일 때만 뺀다
+            body = re.sub(r"(?<=[;{},)]) // [^\n'\"`]*$", "", body, flags=re.M)
+            body = re.sub(r"(?<=[;{},)]) // (?=[\"“]?[가-힣])[^\n]*$", "", body, flags=re.M)  # 한글로 시작하는 줄 끝 설명
+            body = squeeze(body)
+        if name == "app.js":  # Claude에게 보낼 설명글은 붙여넣기.md 하나만 고치면 되게 한다
+            if body.count("'/*GUIDE*/'") != 1:
+                raise SystemExit("app.js에 GUIDE 자리가 꼭 하나여야 합니다.")
+            body = body.replace("'/*GUIDE*/'", json.dumps((ROOT / "붙여넣기.md").read_text(encoding="utf-8"), ensure_ascii=False))
+        if "</script" in body.lower() or "</style" in body.lower():
+            raise SystemExit(f"{name} 안에 닫는 태그가 들어 있습니다.")
+        t = t.replace(mark, body, 1)
+    t = t.replace("<!--PWA-->", PWA if pwa else "", 1)
+    if t.count('<script type="application/json" id="seed">null</script>') != 1:
+        raise SystemExit("seed 태그는 꼭 하나여야 합니다.")
+    return t
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, add_help=False, allow_abbrev=False)
+    ap.add_argument("--check", action="store_true", help="묶지 않고, 지금 파일이 최신인지 확인만 한다")
+    ap.add_argument("-h", "--help", action="help", help="이 도움말만 보여 준다")
+    args, unknown = ap.parse_known_args()
+    if unknown:  # 모르는 말이 섞이면 아무것도 쓰지 않는다
+        ap.exit(2, "모르는 인자입니다: " + " ".join(unknown) + "\n아무것도 묶지 않았습니다. 쓰는 법은 --help를 보세요.\n")
+    check = args.check
+    asset, site = page(False), page(True)
+    sw = (SRC / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", hashlib.sha1(site.encode()).hexdigest()[:10])
+    outs = {ROOT / "skills/hanjang-calendar/assets/index.html": asset, ROOT / "docs/index.html": site, ROOT / "docs/sw.js": sw}
+    stale = []
+    for path, text in outs.items():
+        if check:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                stale.append(str(path.relative_to(ROOT)))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            print(f"{path.relative_to(ROOT)}  {len(text.encode()):,}바이트")
+    if stale:
+        raise SystemExit("src를 고친 뒤 python3 tools/build.py 를 돌리지 않았습니다: " + ", ".join(stale))
+    if len(asset.encode()) > 500_000:  # 붙여넣기.md 전문과 원문 표시가 들어가며 460KB에서 올렸다
+        raise SystemExit("index.html이 500KB를 넘었습니다.")
+
+
+if __name__ == "__main__":
+    main()
