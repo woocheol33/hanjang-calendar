@@ -11,11 +11,24 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-PWA = '<meta name="hanjang-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-192.png">'
+# 주소로 여는 달력은 자기 주소 말고는 아무 데도 요청을 보내지 못하게 브라우저에도 못 박아 둔다
+CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+PWA = f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n' + '<meta name="hanjang-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-192.png">'
 
 
 # 글자열, 정규식, 설명은 통째로 집어 그대로 두고, 그 밖에서 부호 옆 빈칸과 ; { , ( 뒤의 줄바꿈만 뺀다
 JS = re.compile(r"""'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|/\*.*?\*/|//[^\n]*|(?P<re>/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/[a-z]*)|(?P<sp>[ \t]+)|(?P<w>[\w$]+)|(?P<p>.)""", re.S)
+
+
+def called(out):
+    """끝의 괄호가 if (…), for (…), while (…)이 아니라 함수를 부른 괄호인가"""
+    n, i = 0, len(out) - 2
+    while i >= 0:
+        n += (out[i] == ")") - (out[i] == "(")
+        if n == 0:
+            break
+        i -= 1
+    return i > 0 and bool(re.search(r"[\w$)\]]$", out[i - 1])) and out[i - 1] not in ("if", "for", "while", "with")
 
 
 def squeeze(s):
@@ -29,11 +42,19 @@ def squeeze(s):
             if not (prev[-1:] in tuple(",;:=(){}[]?|&<>!*") or s[i:i + 1] in tuple(",;:=(){}[]?|&<>*") or any(prev == c != s[i:i + 1] or prev != c == s[i:i + 1] != s[i + 1:i + 2] for c in "+-")):  # a + +b는 붙이지 않는다
                 out.append(" ")
             continue
+        elif m.group(0).startswith(("//", "/*")):  # 설명은 src에만 둔다
+            i = m.end()
+            continue
         elif m.group(0) == "\n" and (prev in ("", "\n") or prev in tuple(";{,(")):  # 문장이 끝났거나 아직 안 끝난 것이 분명한 줄바꿈
             i = m.end()
             continue
         else:
             tok = m.group(0)
+        if tok == "}":  # 닫는 괄호 앞의 줄바꿈과 마지막 세미콜론은 없어도 된다. if (a); 같은 빈 문장일 수 있는 자리는 둔다
+            while out and out[-1] == "\n":
+                out.pop()
+            if len(out) > 1 and out[-1] == ";" and (re.search(r"[\w$'\"\]]$", out[-2]) and out[-2] not in ("else", "do") or out[-2] == ")" and called(out)):
+                out.pop()
         out.append(tok)
         prev, i = tok, i + len(tok)
     return "".join(out)
@@ -54,6 +75,7 @@ def page(pwa):
         if name == "style.css":  # 중괄호와 세미콜론 옆 빈칸은 없어도 같은 모양이다
             body = re.sub(r"[ \t]*([{};])[ \t]+", r"\1", body)
             body = re.sub(r"[ \t]+\{", "{", body)
+            body = re.sub(r"(?<![\w.])0(?=\.\d)", "", body)  # 0.5 → .5
             body = body.replace(";}", "}")  # 마지막 세미콜론은 없어도 된다
             body = re.sub(r"(\"[^\"\n]*\"|'[^'\n]*')|([:,])[ \t]+", lambda m: m.group(1) or m.group(2), body)  # 따옴표 안은 그대로 둔다
         if name.endswith(".js"):  # 줄 끝 설명도 뺀다. 따옴표가 있으면 글자열일 수 있어, 한글 설명일 때만 뺀다

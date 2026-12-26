@@ -98,6 +98,18 @@ class Built(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", str(ROOT / "tools/build.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_no_logos_and_notices(self):
+        """다른 회사의 로고를 담지 않고, 빌려 쓴 것의 저작권 표시를 묶은 파일에 남긴다"""
+        app = (ROOT / "src/app.js").read_text(encoding="utf-8")
+        for w in ("BRAND", "GCAL", "Simple Icons", "simpleicons"):
+            self.assertNotIn(w, app)
+        for f in ("docs/index.html", "skills/hanjang-calendar/assets/index.html"):
+            t = (ROOT / f).read_text(encoding="utf-8")
+            for w in ("The Unbounded Project Authors", "Project Nayuki", "각 회사의 상표"):
+                self.assertIn(w, t, f)
+        self.assertIn("connect-src 'self'", (ROOT / "docs/index.html").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(p.name for p in (ROOT / "licenses").iterdir() if not p.name.startswith(".")), ["QR-Code-generator-MIT.txt", "Unbounded-OFL.txt"])
+
     def test_single_file_rules(self):
         t = self.asset.read_text(encoding="utf-8")
         self.assertLess(len(t.encode()), 500_000)

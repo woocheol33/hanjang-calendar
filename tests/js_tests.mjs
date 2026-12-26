@@ -177,7 +177,7 @@ console.log(`붙여 본 글 ${good}/${NOTICES.length}`);
 }
 eq(['보드게임', '홍대 보드게임 모임', '방탈출'].map(C.typeOf), ['etc', 'etc', 'etc'], '보드게임에 운동 그림을 붙이지 않는다');
 { // 정확도를 재던 글이 전보다 나빠지지 않는다
-  const got = measure(C).map(c => c.맞음), floor = [27, 28, 27, 29, 17, 14, 15, 17, 9, 19, 16, 18, 17, 18, 34];
+  const got = measure(C).map(c => c.맞음), floor = [27, 28, 27, 29, 20, 16, 16, 17, 11, 23, 17, 20, 18, 18, 40, 68, 62];
   ok(got.every((n, i) => n >= floor[i]), '정확도 글 ' + got.join(', ') + ' (적어도 ' + floor.join(', ') + ')');
 }
 // 틀리게 넣느니 비운다
@@ -330,7 +330,7 @@ ok(C.readDoc('아무 글') === null || C.readDoc('아무 글').doc.items.length 
   eq([x.title, x.place, x.with, x.check], ['망원 필사모임', '망원동 카페 온도', [], []], '스스로 밝힌 이름이 먼저고, 챙길 물건은 사람이 아니다'); ok(/만년필/.test(x.prep), '챙길 것');
   for (const [s, p] of [['금요일 7시쯤 강남에서 보자', '강남'], ['다음 주 토요일 6시쯤 역삼 쪽으로 와. 곱창 먹자', '역삼'], ['1월 9일 토요일 3시쯤에 성수에서 와인 모임', '성수']]) eq(one(s).place, p, '장소에 붙은 말: ' + s);
   eq(ck('[독서모임 밑줄]\n일시: 1/9(토) 오후 2시\n장소: 서촌 책방 고요'), [''], '이름표가 있으면 강하다');
-  ok(/title/.test(ck('1/18 월욜 7시반 저녁에 셋이 보자~ 신논현 훠궈집 내가 예약함')[0]), '글에 없는 이름은 약하다');
+  x = one('1/18 월욜 7시반 저녁에 셋이 보자~ 신논현 훠궈집 내가 예약함'); ok(!x.title && x.ask.some(a => a.f === 'title'), '글에 없는 이름은 지어 넣지 않고 묻는다');
   x = one('금요일 저녁 8시 줌으로 그림책 모임, 일요일 오후 3시 연희동 작업실에서 판화 모임 있어요'); ok(x.mixed && x.check.includes('place'), '한 줄에 이어 쓴 두 일정은 섞였을 수 있다');
   ok(!one('1월 9일 토요일 오후 2시~5시 뜨개 모임, 합정 카페 실').mixed, '한 일정의 시작과 끝은 섞인 것이 아니다');
   // 맞게 읽던 글에 표시가 잦으면 아무도 안 본다
@@ -427,6 +427,16 @@ eq(table.map((_, i) => C.qrDataBytes(i + 1)), table, 'QR 판마다 담는 양');
 // ── 달력 파일(.ics)
 const ics = C.ics([C.tidy({ kind: 'meet', title: '가;나,다', date: '2026-12-03', time: '19:30', repeat: 'weekly', skips: ['2026-12-10'] })]);
 ok(/BEGIN:VCALENDAR[\s\S]*RRULE:FREQ=WEEKLY[\s\S]*EXDATE[\s\S]*END:VCALENDAR/.test(ics) && ics.includes('가\\;나\\,다'), '.ics');
+
+// ── 곁가지 말에 끌려가지 않는다
+{ const all = s => C.parseAll(s, NOW), one = s => all(s).items[0];
+  let x = one('이번 달 볼링 모임은 1월 16일 토요일 오후 2시 노원 볼링장입니다. 카풀은 도봉역에서 1시 10분에 출발해요');
+  eq([x.date, x.time, /도봉/.test(x.place)], ['2027-01-16', '14:00', false], '카풀 시간과 장소는 본 모임 것이 아니다');
+  x = one('[Web발신]\n가온카드 정기결제 승인\n7,900원 일시불\n12/20 09:10\n왓챠\n누적금액 812,000원'); eq([x.amount, x.title], [7900, '왓챠'], '누적금액은 나간 돈이 아니다');
+  x = one('일요일마다 오전 10시 탁구 모임, 중랑 체육관'); eq([x.repeat, x.time], ['weekly', '10:00'], '요일마다');
+  eq(all('구독이 해지되었습니다. 그동안 이용해 주셔서 감사합니다. 이용 기간: 2027년 1월 5일까지, 월 9,900원').skip, 'ended', '끊은 구독은 넣지 않는다');
+  eq(all('소식 두 가지\n① 송년회 12월 30일(수) 저녁 7시 종로 이문식당\n② 신년회 1월 13일(수) 저녁 7시 을지로 만선').items.map(i => i.date), ['2026-12-30', '2027-01-13'], '동그라미 번호 목록');
+}
 
 // ── 말없이 틀리지 않게 되묻기
 { const one = t => C.parseAll(t, NOW).items[0], ask = (x, f) => (x.ask || []).filter(a => a.f === f)[0];

@@ -35,18 +35,13 @@
     meal: '<path d="M7 3v7a2 2 0 0 0 2 2v9M5 3v5M9 3v5M11 3v5"/><path d="M17 21V3c-2 1-3 3.500-3 6.500S15 13 17 13"/>',
     talk: '<path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/>',
     etc: '<path d="M12 3.500l2.600 5.300 5.900.900-4.250 4.100 1 5.800L12 16.900 6.750 19.600l1-5.800L3.500 9.700l5.900-.900z"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.400 13.500a1.700 1.700 0 0 0 .300 1.900l.100.100a2 2 0 1 1-2.800 2.800l-.100-.100a1.700 1.700 0 0 0-2.900 1.200V20a2 2 0 1 1-4 0v-.100a1.700 1.700 0 0 0-2.900-1.200l-.100.100a2 2 0 1 1-2.800-2.800l.100-.100a1.700 1.700 0 0 0-1.200-2.900H4a2 2 0 1 1 0-4h.100a1.700 1.700 0 0 0 1.200-2.900l-.100-.100a2 2 0 1 1 2.800-2.800l.100.100a1.700 1.700 0 0 0 2.900-1.200V4a2 2 0 1 1 4 0v.100a1.700 1.700 0 0 0 2.900 1.200l.100-.100a2 2 0 1 1 2.800 2.800l-.100.100a1.700 1.700 0 0 0 1.200 2.900h.100a2 2 0 1 1 0 4h-.100a1.700 1.700 0 0 0-1.500 1z"/>',
+    gear: '<path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="3"/><circle cx="10" cy="16" r="3"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.500v5M9.500 15h5"/>',
     left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M5 9l7 7 7-7"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
     play: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M10.4 9.3v5.4l4.6-2.7z" fill="currentColor"/>',
     note: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
     spark: '<path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/>',
-    cloud: '<path d="M7 18.5a4 4 0 0 1-.6-7.95 5.5 5.5 0 0 1 10.7-1.1A4.5 4.5 0 0 1 17 18.5z"/>',
-    pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/>',
-    game: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 12.5h3.5M8.75 10.75v3.5M15.5 11.5h.01M17.5 13.5h.01"/>',
-    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
-    phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>',
     coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3.500v2M12.500 3.500v2"/>',
     clinic: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/>',
     cake: '<path d="M4 20v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6zM12 12V8.500"/><path d="M4 16.500c2.700 1.600 5.300-1.600 8 0s5.300-1.600 8 0M12 5v.010"/>',
@@ -62,45 +57,17 @@
   var TYPE_COLOR = { book: '#30A46C', run: '#F76B15', study: '#3E63DD', meal: '#E5484D', talk: '#8E4EC6', etc: '#3B3B3B' };
   var TYPE_NAME = { book: '책', run: '운동', study: '공부', meal: '밥', talk: '모임', etc: '그 밖' };
   var hash = C.hash;
-  /* 구독 색은 종류마다 다르게, 한 달력 안에서는 되도록 겹치지 않게 */
-  var SUB_COLOR = { play: '#5B5BD6', note: '#12A594', spark: '#2B2B2B', cloud: '#0588F0', pen: '#D6409F', book: '#30A46C', game: '#8E4EC6', bag: '#E5484D', run: '#F76B15', study: '#3E63DD', phone: '#0D74CE', card: '#60646C' };
-  var SUB_NEXT = ['#5B5BD6', '#D6409F', '#0588F0', '#12A594', '#E5484D', '#8E4EC6', '#2B2B2B', '#F76B15', '#30A46C', '#60646C'];
-  function subColor(it) { var g = glyph(it); return g !== 'card' && SUB_COLOR[g] || SUB_NEXT[hash(String(it.title || '')) % SUB_NEXT.length]; }
+  /* 구독 색은 이름마다 다르게 */
+  var SUB_NEXT = ['#5B5BD6', '#D6409F', '#0588F0', '#12806A', '#D93A40', '#8E4EC6', '#2B2B2B', '#D2440C', '#1F7A4D', '#60646C'];
+  function subColor(it) { return SUB_NEXT[hash('1' + (it.title || '')) % SUB_NEXT.length]; }
   function colorOf(it) { return it.color || (it.kind === 'sub' ? subColor(it) : TYPE_COLOR[it.type] || '#3B3B3B'); }
-  /* 글자 하나 대신 보면 아는 그림. 구독은 이름에 든 낱말로, 모임은 이름과 종류로 고른다. 상표 그림은 쓰지 않는다. */
-  var SUB_ICON = [[/영상|비디오|티비|tv|video|플릭스|튜브|드라마|영화|ott/i, 'play'], [/음악|뮤직|music|노래|라디오/i, 'note'], [/ai|비서|챗|봇/i, 'spark'], [/클라우드|cloud|보관|저장|드라이브|백업|사진/i, 'cloud'],
-    [/그림|디자인|작업실|드로잉|편집|글꼴/, 'pen'], [/책|도서|독서|북|신문|뉴스|잡지|매거진/, 'book'], [/게임|game/i, 'game'], [/배송|배달|마트|쇼핑|멤버십|장보기|식단|도시락|생수|꽃|영양제|세탁/, 'bag'],
-    [/헬스|운동|요가|필라|수영|gym/i, 'run'], [/강의|학습|수업|클래스|학원|영어|공부/, 'study'], [/통신|요금제|휴대폰|인터넷|보안/, 'phone']];
+  /* 모임은 이름과 종류로 그림을 고르고, 구독은 이름 첫 글자를 적는다. 회사 로고는 쓰지 않는다. */
   var MEET_ICON = [[/커피|카페|차 한/, 'coffee'], [/영화|공연|전시|연극/, 'play'], [/병원|진료|치과|검진|접종|상담/, 'clinic'], [/생일|잔치|결혼|집들이|송년|파티/, 'cake'], [/노래|합주|연주/, 'note']];
   function glyph(it) {
-    var L = it.kind === 'sub' ? SUB_ICON : MEET_ICON, i;
+    var L = it.kind === 'sub' ? [] : MEET_ICON, i;
     for (i = 0; i < L.length; i++) if (L[i][0].test(it.title || '')) return L[i][1];
     return it.kind === 'sub' ? 'card' : it.type;
   }
-  /* 아는 서비스는 그 서비스 아이콘으로. 그림: Simple Icons(CC0). 상표는 각 회사의 것이다. */
-  var BRAND = [
-    [/넷플릭스|netflix/i, '#0B0B0B', '#E50914', 'm5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z'],
-    [/스포티파이|spotify/i, '#1ED760', '#0B0B0B', 'M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z'],
-    [/유튜브 ?뮤직|youtube ?music/i, '#FF0033', '#fff', 'M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z'],
-    [/유튜브|youtube/i, '#fff', '#FF0033', 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
-    [/애플 ?뮤직|apple ?music/i, '#FA2D48', '#fff', 'M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z'],
-    [/애플 ?(tv|티비)|apple ?tv/i, '#0B0B0B', '#fff', 'M20.57 17.735h-1.815l-3.34-9.203h1.633l2.02 5.987c.075.231.273.9.586 2.012l.297-.997.33-1.006 2.094-6.004H24zm-5.344-.066a5.76 5.76 0 0 1-1.55.207c-1.23 0-1.84-.693-1.84-2.087V9.646h-1.063V8.532h1.121V7.081l1.476-.602v2.062h1.707v1.113H13.38v5.805c0 .446.074.75.214.932.14.182.396.264.75.264.207 0 .495-.041.883-.115zm-7.29-5.343c.017 1.764 1.55 2.358 1.567 2.366-.017.042-.248.842-.808 1.658-.487.71-.99 1.418-1.79 1.435-.783.016-1.03-.462-1.93-.462-.89 0-1.17.445-1.913.478-.758.025-1.344-.775-1.838-1.484-.998-1.451-1.765-4.098-.734-5.88.51-.89 1.426-1.451 2.416-1.46.75-.016 1.468.512 1.93.512.461 0 1.327-.627 2.234-.536.38.016 1.452.157 2.136 1.154-.058.033-1.278.743-1.27 2.219M6.468 7.988c.404-.495.685-1.18.61-1.864-.585.025-1.294.388-1.723.883-.38.437-.71 1.138-.619 1.806.652.05 1.328-.338 1.732-.825Z'],
-    [/아이클라우드|icloud/i, '#fff', '#3693F3', 'M13.762 4.29a6.51 6.51 0 0 0-5.669 3.332 3.571 3.571 0 0 0-1.558-.36 3.571 3.571 0 0 0-3.516 3A4.918 4.918 0 0 0 0 14.796a4.918 4.918 0 0 0 4.92 4.914 4.93 4.93 0 0 0 .617-.045h14.42c2.305-.272 4.041-2.258 4.043-4.589v-.009a4.594 4.594 0 0 0-3.727-4.508 6.51 6.51 0 0 0-6.511-6.27z'],
-    [/노션|notion/i, '#fff', '#0B0B0B', 'M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z'],
-    [/피그마|figma/i, '#0B0B0B', '#fff', 'M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z'],
-    [/클로드|claude/i, '#D97757', '#fff', 'm4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z'],
-    [/드롭박스|dropbox/i, '#0061FF', '#fff', 'M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z'],
-    [/구글 ?(드라이브|원)|google ?(drive|one)/i, '#fff', '#1A73E8', 'M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z'],
-    [/제미나이|gemini/i, '#fff', '#4E82EE', 'M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81'],
-    [/깃허브|github/i, '#0B0B0B', '#fff', 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'],
-    [/커서|cursor/i, '#0B0B0B', '#fff', 'M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23'],
-    [/퍼플렉시티|perplexity/i, '#1F8A9B', '#fff', 'M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z'],
-    [/네이버|naver/i, '#03C75A', '#fff', 'M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z'],
-    [/^줌|zoom/i, '#0B5CFF', '#fff', 'M5.033 14.649H.743a.74.74 0 0 1-.686-.458.74.74 0 0 1 .16-.808L3.19 10.41H1.06A1.06 1.06 0 0 1 0 9.35h3.957c.301 0 .57.18.686.458a.74.74 0 0 1-.161.808L1.51 13.59h2.464c.585 0 1.06.475 1.06 1.06zM24 11.338c0-1.14-.927-2.066-2.066-2.066-.61 0-1.158.265-1.537.686a2.061 2.061 0 0 0-1.536-.686c-1.14 0-2.066.926-2.066 2.066v3.311a1.06 1.06 0 0 0 1.06-1.06v-2.251a1.004 1.004 0 0 1 2.013 0v2.251c0 .586.474 1.06 1.06 1.06v-3.311a1.004 1.004 0 0 1 2.012 0v2.251c0 .586.475 1.06 1.06 1.06zM16.265 12a2.728 2.728 0 1 1-5.457 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0zm-4.82 0a2.728 2.728 0 1 1-5.458 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0z'],
-    [/플레이스테이션|playstation/i, '#0070D1', '#fff', 'M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z']
-  ];
-  function brandOf(it) { if (it.kind !== 'sub') return null; for (var i = 0; i < BRAND.length; i++) if (BRAND[i][0].test(it.title || '')) return BRAND[i]; return null; }
-  var GCAL = 'M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z';
   /* 모임 색은 흰 글자가 읽히게 짙은 쪽으로 고른다 */
   var DEEP = { book: '#1F7A4D', run: '#D2440C', study: '#2B4CD0', meal: '#CC2F45', talk: '#7440CF', etc: '#1C1C1E', coffee: '#8A5228', play: '#1C1C1E', clinic: '#0B7A75', cake: '#C2357F', note: '#0F6FB8' };
   function deepOf(it) { return DEEP[glyph(it)] || DEEP[it.type] || DEEP.etc; }
@@ -116,14 +83,7 @@
     var b;
     if (kind === 'more') return h('span', { class: 'bd more num', text: '+' + it });
     if (kind === 'person') { b = h('span', { class: 'bd person', text: two(it) }); b.style.setProperty('--c', PALETTE[hash(it) % 8]); return b; }
-    var br = brandOf(it);
-    if (br) {
-      b = h('span', { class: 'bd sub brand' + (br[1] === '#fff' ? ' white' : '') + (kind === 'trial' ? ' trial' : '') });
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + br[3] + '"/></svg>';
-      b.style.setProperty('--c', br[1]); b.style.color = br[2];
-      return b;
-    }
-    if (it.kind === 'sub') b = h('span', { class: 'bd sub' + (kind === 'trial' ? ' trial' : '') }, glyph(it) === 'card' && text0(it.title) ? h('span', { class: 'ini', text: text0(it.title).charAt(0).toUpperCase() }) : icon(glyph(it), 2.1));
+    if (it.kind === 'sub') b = h('span', { class: 'bd sub' + (kind === 'trial' ? ' trial' : '') }, text0(it.title) ? h('span', { class: 'ini', text: text0(it.title).charAt(0).toUpperCase() }) : icon(glyph(it), 2.1));
     else { b = h('span', { class: 'bd meet', 'aria-hidden': 'true' }, icon(glyph(it), 2.2)); b.style.setProperty('--c', deepOf(it)); return b; }
     b.style.setProperty('--c', colorOf(it));
     return b;
@@ -224,15 +184,15 @@
     C.occ(C.tidy({ kind: 'meet', title: 'x', date: bookStart, repeat: 'monthlyNth' }), bookStart, d(-1)).forEach(function (o) { went[o.date] = true; });
     var bookGot = {}, bd = Object.keys(went).sort(); if (bd.length) bookGot[bd[bd.length - 1]] = '같은 책을 읽고도 다들 다른 문장에 줄을 그었다';
     return [
-      { id: 'ex-book', kind: 'meet', type: 'book', title: '트레바리 독서모임', date: bookStart, time: '15:00', end: '18:40', place: '강남 아지트', repeat: 'monthlyNth', prep: '책 읽고 독후감 쓰기', went: went, pass: { amount: 240000, from: bookStart, until: C.addDays(bookStart, 115) }, got: bookGot },
+      { id: 'ex-book', kind: 'meet', type: 'book', title: '독서모임', date: bookStart, time: '15:00', end: '18:40', place: '동네 책방 2층', repeat: 'monthlyNth', prep: '책 읽고 독후감 쓰기', went: went, pass: { amount: 240000, from: bookStart, until: C.addDays(bookStart, 115) }, got: bookGot },
       { id: 'ex-run', kind: 'meet', type: 'run', title: '러닝크루', date: d(-((C.dow(now) + 4) % 7) - 28), time: '20:00', place: '여의나루역 2번 출구', repeat: 'biweekly', went: (function () { var o = {}, s = -((C.dow(now) + 4) % 7) - 28; for (; s < 0; s += 14) o[d(s)] = true; return o; })(), got: (function () { var o = {}; o[d(-((C.dow(now) + 4) % 7) - 28)] = '처음으로 5km를 안 쉬고 뛰었다'; return o; })() },
       { id: 'ex-film', kind: 'meet', type: 'etc', title: '영화 모임', date: d(4), time: '19:30', place: '연남동', repeat: 'none', prep: '이번 달 영화 보고 오기', fee: 10000 },
       { id: 'ex-eng', kind: 'meet', type: 'study', title: '영어 스터디', date: d(-((C.dow(now) + 1) % 7) - 21), time: '10:00', place: '온라인', repeat: 'biweekly' },
-      { id: 'ex-video', kind: 'sub', title: '넷플릭스', amount: 17000, currency: 'KRW', date: monthAgo(d(2), 3), repeat: 'monthly', used: used },
-      { id: 'ex-music', kind: 'sub', title: '스포티파이', amount: 10900, currency: 'KRW', date: monthAgo(d(9), 5), repeat: 'monthly', used: ok },
-      { id: 'ex-ai', kind: 'sub', title: '클로드', amount: 29000, currency: 'KRW', date: monthAgo(d(5), 2), repeat: 'monthly', used: ok },
-      { id: 'ex-draw', kind: 'sub', title: '노션', amount: 14000, currency: 'KRW', date: d(7), repeat: 'monthly', trialEnds: d(6) },
-      { id: 'ex-cloud', kind: 'sub', title: '드롭박스', amount: 144000, currency: 'KRW', date: monthAgo(d(40), 12), repeat: 'yearly' }
+      { id: 'ex-video', kind: 'sub', title: '영화 구독', amount: 17000, currency: 'KRW', date: monthAgo(d(2), 3), repeat: 'monthly', used: used },
+      { id: 'ex-music', kind: 'sub', title: '음악 구독', amount: 10900, currency: 'KRW', date: monthAgo(d(9), 5), repeat: 'monthly', used: ok },
+      { id: 'ex-ai', kind: 'sub', title: 'AI 구독', amount: 29000, currency: 'KRW', date: monthAgo(d(5), 2), repeat: 'monthly', used: ok },
+      { id: 'ex-draw', kind: 'sub', title: '글쓰기 앱', amount: 14000, currency: 'KRW', date: d(7), repeat: 'monthly', trialEnds: d(6) },
+      { id: 'ex-cloud', kind: 'sub', title: '사진 보관함', amount: 144000, currency: 'KRW', date: monthAgo(d(40), 12), repeat: 'yearly' }
     ];
     function monthAgo(target, n) { // target에서 n달 전 같은 날(없으면 28일)
       var p = C.parts(target), y = p[0], mo = p[1] - n; while (mo < 1) { mo += 12; y--; }
@@ -380,10 +340,7 @@
     return list;
   }
   function linkRow(b, t, s, fn) { return h('button', { class: 'row', type: 'button', onclick: fn }, b, h('span', { class: 'row-main' }, h('span', { class: 'row-t', text: t }), h('span', { class: 'row-s', text: s })), h('span', { class: 'row-r go' }, icon('right'))); }
-  function brandTile(bg, fg, path) {
-    var b = h('span', { class: 'bd sub brand' + (bg === '#fff' ? ' white' : '') }); b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + path + '"/></svg>';
-    b.style.setProperty('--c', bg); b.style.color = fg; return b;
-  }
+  function iconTile(name, bg) { var b = h('span', { class: 'bd sub' }, icon(name, 2.1)); b.style.setProperty('--c', bg); return b; }
   function openThing(t) {
     if (t.kind === 'sub') openSub(t.id);
     else if (t.kind === 'meet') openMeet(t.id, t.orig, /^got:/.test(t.key) ? '.got' : '');
@@ -539,7 +496,13 @@
       sec.appendChild(card); box.appendChild(sec);
     }
     var yb = C.yearBook(S.doc, now.slice(0, 4), now); // 올해: 다녀온 것이 하나라도 있을 때
-    if (yb.went || (S.doc.wish || []).length) {
+    var wn = (S.doc.wish || []).length, ny = +yb.year + 1;
+    if (!yb.went) {
+      sec = section(ny + '년');
+      sec.appendChild(h('button', { class: 'year', type: 'button', onclick: function () { openYear(yb.year); } },
+        h('span', { class: 'year-q wish-q', text: wn ? '해 보고 싶은 것 ' + wn + '개를 적어 두었어요' : ny + '년에는 무엇을 더 해 볼까요?' }), h('span', { class: 'year-q none', text: wn ? S.doc.wish.slice(0, 3).join(', ') : '새로 가 보고 싶은 모임이나 배우고 싶은 것을 적어 두세요. 나중에 모임으로 바로 넣을 수 있어요.' })));
+      box.appendChild(sec);
+    } else {
       sec = section(yb.year + '년');
       sec.appendChild(h('button', { class: 'year', type: 'button', onclick: function () { openYear(yb.year); } },
         h('span', { class: 'year-n num' }, h('b', { text: String(yb.went) }), h('span', { text: '번 나갔고' })),
@@ -550,7 +513,7 @@
     }
     // 밖으로 이어지는 길
     box.appendChild(h('section', { class: 'sec link-sec' }, h('div', { class: 'sec-h' }, h('h2', { text: '다른 곳으로 보내기' })), h('div', { class: 'card' },
-      linkRow(brandTile('#fff', '#4285F4', GCAL), '구글 캘린더로 보내기', '모임과 결제일을 옮겨 넣어요', function () { openGoogle(); }))));
+      linkRow(iconTile('cal', '#1c1c1e'), '구글 캘린더로 보내기', '모임과 결제일을 옮겨 넣어요', function () { openGoogle(); }))));
     box.appendChild(h('div', { class: 'foot', text: '적은 내용은 내 기기에만 남아요.' }));
   }
 
@@ -1561,12 +1524,13 @@
         if (cx) out.appendChild(cx); else if (state.skip === 'cancel') out.appendChild(h('div', { class: 'note', text: '모임이 취소됐다는 글 같아요. 달력에는 맞는 모임이 없어요.' + (S.doc.items.some(isEx) ? ' 지금 보이는 것은 예시예요.' : '') }));
         else if (state.skip === 'parcel') out.appendChild(h('div', { class: 'note', text: '택배나 배송 안내 같아요. 모임이나 구독이 아니라서 넣지 않았어요.' }));
         else if (state.skip === 'refund') out.appendChild(h('div', { class: 'note', text: '결제가 취소됐다는 글 같아요. 넣을 것은 없어요.' }));
+        else if (state.skip === 'ended') out.appendChild(h('div', { class: 'note', text: '구독을 끊었다는 글 같아요. 새로 넣을 것은 없어요. 달력에 있는 구독이면 열어서 ‘끊었어요’를 눌러 주세요.' }));
         else if (state.skip === 'ad') out.appendChild(h('div', { class: 'note', text: '광고 문자 같아요. 달력에 넣지 않았어요.' }));
         else if (state.skip === 'once') out.appendChild(h('div', { class: 'note', text: '한 번만 낸 돈 같아요. 반복해서 나가는 돈이 아니라 넣지 않았어요.' }));
         else if (state.skip === 'later') out.appendChild(h('div', { class: 'note', text: '아직 날짜가 정해지지 않은 글 같아요. 정해지면 그때 넣어 주세요.' }));
         else if (state.skip === 'chat') out.appendChild(h('div', { class: 'note', text: '일정이 안 보여요. 날짜나 시간, 장소가 적힌 글을 붙여 넣어 주세요.' }));
         if (state.skip === 'json') { add(out, h('div', { class: 'note', role: 'status', text: nothingSay(ta.value) })); var na = h('div', { class: 'told' }); add(na, nothingAsks(ta.value)); if (na.firstChild) out.appendChild(na); return check(); }
-        if (state.skip && state.skip !== 'empty' && state.skip !== 'refund' && !cx) { var big = askBig('일정이 있는 글이라면 Claude에게 맡겨 볼까요?'); if (big) out.appendChild(big); }
+        if (state.skip && state.skip !== 'empty' && state.skip !== 'refund' && state.skip !== 'ended' && !cx) { var big = askBig('일정이 있는 글이라면 Claude에게 맡겨 볼까요?'); if (big) out.appendChild(big); }
         if (state.skip && state.skip !== 'empty') out.appendChild(h('button', { class: 'morebtn', type: 'button', text: '그래도 직접 적어서 넣기', onclick: function () { var mb = state.maybe && state.maybe[0]; state.drafts = [mb ? Object.assign(mb, { on: true, fromText: true }) : Object.assign(blankDraft(), { on: true })]; draw(); } }));
         return check();
       }
@@ -1576,7 +1540,7 @@
         if (!state.peek) { sh.foot.hidden = true; src.hidden = true; if (ta.hidden) { fold.hidden = false; clear(fold); add(fold, [h('span', { class: 'pasted-t', text: ta.value.trim().split('\n')[0].slice(0, 80) }), h('b', { text: '글 고치기' })]); } return; }
         fold.hidden = true;
       }
-      var LEFT = { parcel: '택배 안내', refund: '결제가 취소됐다는 문자', cancel: '쉬거나 취소된 날', ad: '광고 문자', once: '한 번만 낸 돈', later: '날짜가 아직 정해지지 않은 글', chat: '일정이 안 보이는 글' };
+      var LEFT = { parcel: '택배 안내', refund: '결제가 취소됐다는 문자', ended: '구독을 끊었다는 글', cancel: '쉬거나 취소된 날', ad: '광고 문자', once: '한 번만 낸 돈', later: '날짜가 아직 정해지지 않은 글', chat: '일정이 안 보이는 글' };
       var skipped = (state.left || []).map(function (x) { return LEFT[x]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
       var gone = skipped.length ? h('div', { class: 'note', text: '같이 붙인 글에서 이런 것은 뺐어요: ' + skipped.join(', ') }) : null;
       var lost = !state.json && ta.value.trim() ? unseen() : null; if (lost) state.onlyOne = false;
@@ -1691,7 +1655,7 @@
     function draw() {
       it = byId(id); if (!it) { sh.close(); return; }
       var o = occOf(it, orig), b = clear(sh.body), now = nowDate(), who = C.whoAt(it, orig), rep = it.repeat !== 'none';
-      b.appendChild(h('div', { class: 'dt-head' }, badge(it, 'meet', who), h('div', null, h('div', { class: 'dt-title', text: meetName(it, who) }), h('div', { class: 'dt-when', text: C.whenText(o) + '\u00a0· ' + nb(C.dayWord(now, o.date)) }))));
+      b.appendChild(h('div', { class: 'dt-head' }, badge(it, 'meet', who), h('div', null, h('div', { class: 'dt-title', text: meetName(it, who) }), h('div', { class: 'dt-when' }, dots([C.whenText(o), nb(C.dayWord(now, o.date))])))));
       var kv = h('dl', { class: 'kv' });
       function row(k, v) { if (v) add(kv, [h('dt', { text: k }), h('dd', { text: v })]); }
       row('반복', rep ? C.repeatText(it) + (it.until ? ' (' + shortDate(it.until) + '까지)' : '') : '');
@@ -1899,10 +1863,11 @@
 
   // ───────────────────────── 한 해 돌아보기
   function openYear(y) {
-    var sh = openSheet(y + '년');
+    var none = !C.yearBook(S.doc, y, nowDate()).went, sh = openSheet((none ? y + 1 : y) + '년');
     function draw() {
       var now = nowDate(), b = clear(sh.body), yb = C.yearBook(S.doc, y, now), wish = S.doc.wish || [];
-      b.appendChild(h('div', { class: 'yr-top' }, h('div', { class: 'yr-big num' }, h('b', { text: String(yb.went) }), '번'), h('p', { text: yb.clubs.length > 1 ? '모임 ' + yb.clubs.length + '곳에 나갔어요' : yb.clubs.length ? yb.clubs[0].title + '에 나갔어요' : '아직 다녀온 기록이 없어요' })));
+      if (none) b.appendChild(h('p', { class: 'yr-lead', text: '적어 둔 것은 모임으로 바로 넣을 수 있어요. 모임에 다녀올 때마다 몇 번 갔는지, 무엇이 기억에 남았는지도 여기에 쌓여요.' }));
+      else b.appendChild(h('div', { class: 'yr-top' }, h('div', { class: 'yr-big num' }, h('b', { text: String(yb.went) }), '번'), h('p', { text: yb.clubs.length > 1 ? '모임 ' + yb.clubs.length + '곳에 나갔어요' : yb.clubs[0].title + '에 나갔어요' })));
       if (yb.clubs.length) {
         var card = h('div', { class: 'card' }), top = yb.clubs[0].went;
         yb.clubs.forEach(function (c) {
@@ -1925,9 +1890,11 @@
       }); b.appendChild(ws); }
       var wi = h('input', { class: 'in', type: 'text', maxlength: 80, placeholder: '예) 클라이밍 배우기', enterkeyhint: 'done', 'aria-label': '해 보고 싶은 것' });
       function put() { var v = wi.value.trim(); if (!v) { wi.focus(); return; } commit(function (doc) { doc.wish = (doc.wish || []).filter(function (x) { return x !== v; }).concat(v).slice(-30); }, null, true); draw(); }
+      var ideas = ['독서모임', '러닝크루', '악기 배우기', '외국어 스터디', '봉사 모임'].filter(function (w) { return wish.indexOf(w) < 0; });
+      if (wish.length < 4) b.appendChild(h('div', { class: 'ideas' }, ideas.map(function (w) { return h('button', { class: 'idea', type: 'button', text: w, onclick: function () { wi.value = w; put(); } }); })));
       wi.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); put(); } });
       b.appendChild(h('div', { class: 'wish-in' }, wi, h('button', { class: 'btn sm', type: 'button', text: '적기', onclick: put })));
-      b.appendChild(h('button', { class: 'btn plan', type: 'button', onclick: function () { if (wi.value.trim()) put(); closeAll(); openClaude('plan'); } }, badge({ kind: 'sub', title: 'claude' }, 'pay'), (y + 1) + '년 계획 같이 세우기'));
+      b.appendChild(h('button', { class: 'btn plan', type: 'button', onclick: function () { if (wi.value.trim()) put(); closeAll(); openClaude('plan'); } }, iconTile('spark', '#ffffff2e'), (y + 1) + '년 계획 AI와 세우기'));
     }
     draw();
   }
@@ -2104,7 +2071,9 @@
         else { wipe.setAttribute('data-sure', '1'); wipe.textContent = '정말 비울까요? 한 번 더 누르면 비워요'; }
       } });
       danger.appendChild(wipe); b.appendChild(danger);
+      b.appendChild(h('div', { class: 'set' }, h('h3', { text: '밖으로 나가는 글' }), h('p', { text: '‘AI에게 말하기’나 ‘Claude에게 읽히기’를 누르면 화면에 보이는 글이 그 회사로 가고, ‘구글 캘린더로 보내기’를 누르면 그 일정이 구글로 가요. 그 밖에는 아무 데도 보내지 않아요. 구글 계정에 로그인하거나 권한을 달라고 하지도 않아요.' })));
       b.appendChild(h('p', { class: 'foot', text: '한장달력\u00a0· 누구나 가져다 쓰는 열린 소스(MIT)' }));
+      b.appendChild(h('p', { class: 'foot tiny', text: '서비스 이름은 각 회사의 상표예요. 이 달력은 그 회사들과 관계가 없고, 실제 요금은 각 서비스에서 확인해 주세요.' }));
     }
     draw();
   }
@@ -2135,7 +2104,7 @@
     }
     S.prefs.lastMonth = cur; savePrefs();
     $('btn-set').appendChild(icon('gear', 1.8));
-    add($('btn-add'), [icon('plus', 2.8), '넣기']); add($('btn-claude'), [badge({ kind: 'sub', title: 'claude' }, 'pay'), 'AI에게 말하기']); $('btn-claude').addEventListener('click', function () { openClaude(); });
+    add($('btn-add'), [icon('plus', 2.8), '넣기']); add($('btn-claude'), [iconTile('spark', '#1c1c1e'), 'AI에게 말하기']); $('btn-claude').addEventListener('click', function () { openClaude(); });
     $('btn-add').addEventListener('click', function () { openAdd(); });
     $('btn-set').addEventListener('click', openSettings);
     $('hero').addEventListener('click', function () { if (!S.doc.items.length) { openAdd(); return; } S.prefs.hero = heroMode() === 'meet' ? 'money' : 'meet'; savePrefs(); heroPrev = ''; renderHero(false); });
