@@ -60,7 +60,7 @@ def squeeze(s):
                 out.pop()
         out.append(tok)
         prev, i = tok, i + len(tok)
-    out = arrows(shorten(out))
+    out = arrows(inner(shorten(out)))
     return "".join({"true": "!0", "false": "!1"}.get(x, x) if x in ("true", "false") and not is_key(out, i) else x for i, x in enumerate(out))
 
 
@@ -87,6 +87,39 @@ def shorten(out):
             if "$" + s not in have:
                 break
         new[k] = "$" + s
+    return [new[x] if x in new and not is_key(out, i) else x for i, x in enumerate(out)]
+
+
+# 브라우저가 이미 쓰는 이름. 안에서 같은 이름을 변수로 썼더라도 건드리지 않는다
+TAKEN = set("name top self parent status event open close closed find stop history length screen origin location focus blur print scroll frames external window document navigator console undefined arguments this null true false typeof void new var let const function return".split())
+
+
+def inner(out):
+    """함수 안에서만 쓰는 변수와 받는 값의 이름을 두 글자로 바꾼다. 같은 이름은 파일 전체에서 똑같이 바꾸므로 뜻이 달라지지 않는다"""
+    names = set()
+    for i, x in enumerate(out):
+        if not re.fullmatch(r"[a-z][\w$]{2,}", x) or x in TAKEN or is_key(out, i):
+            continue
+        a, b = out[i - 1] if i else "", out[i + 1] if i + 1 < len(out) else ""
+        if b == "=" and out[i + 2] != "=" and a != "." or a == " " and out[i - 2] == "var":
+            names.add(x)
+        elif a in ("(", ",") and b in (",", ")"):  # function (받는 값, …) 인지 앞으로 거슬러 확인한다
+            k = i - 1
+            while k >= 0 and (out[k] == "," or out[k] == " " or re.fullmatch(r"[\w$]+", out[k])):
+                k -= 1
+            if k >= 0 and out[k] == "(" and any("function" == y for y in out[max(0, k - 3):k]):
+                names.add(x)
+    have, new, n = set(out), {}, 0
+    abc = "abcdefghijklmnopqrstuvwxyz"
+    for k in sorted(names, key=lambda k: (-out.count(k), k)):
+        while True:
+            s = abc[n // 62 % 26] + (abc + abc.upper() + "0123456789")[n % 62]
+            n += 1
+            if n > 26 * 62:
+                return out
+            if s not in have and s not in ("do", "if", "in", "of", "as", "is"):
+                break
+        new[k] = s
     return [new[x] if x in new and not is_key(out, i) else x for i, x in enumerate(out)]
 
 

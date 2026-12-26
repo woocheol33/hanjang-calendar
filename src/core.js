@@ -390,6 +390,11 @@ var Core = (function () {
     t = t.replace(/(^|[\n ])(1[0-2]|0?[1-9])\.([0-3]?\d) ?([월화수목금토일])(?=\s|$|요일)(?:요일)?/g, '$1$2/$3($4)'); // 1.15 금
     t = t.split('\n').map(function (l) { return CHAT2.test(l) && chatHead(l, t) ? l.replace(CHAT2, '') : l; }).join('\n');
     t = t.replace(/[〜～∼]/g, '~').replace(/[–—―]/g, '-').replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"');
+    // "(전) … (후) …"나 "전: … / 후: …"로 적은 변경 공지는 이름표를 풀어 적어 바뀌기 전 것을 읽지 않게 한다
+    var ba = /(^|\n)([^가-힣A-Za-z0-9\n]*)(전|후)\s?([)\]:>|])/g, bi = /[(\[<]\s?(전|후)\s?[)\]>]\s*[:：]?/g, both = function (re) { var g = t.match(re) || []; return g.some(function (x) { return /전/.test(x); }) && g.some(function (x) { return /후/.test(x); }); };
+    if (both(bi)) t = t.replace(bi, function (x, w) { return '\n변경 ' + w + ': '; }); else if (both(ba)) t = t.replace(ba, '$1변경 $3: ');
+    t = t.replace(/(^|\s)해가?\s?바뀌(?:고|면|어서)(?=\s)/g, '$1새해'); // 일정이 바뀐 것이 아니다
+    t = t.replace(/\d+\s?\/\s?(\d+)\s?(?=명)/g, '$1'); // "6/10명 참여 중"은 6월 10일이 아니다
     // 그림 글자가 이름표 노릇을 할 때는 말로 바꿔 둔다
     t = t.replace(/(^|\n)\s*[\u{1F5D3}\u{1F4C5}\u{1F4C6}]\uFE0F?\s*(?![^\n]*[:：])(?=[^\n]*(?:\d\s?일|\d\s?[\/.]\s?\d|요일|오늘|내일|주말))/gu, '$1날짜: ')
       .replace(/(^|\n)\s*[\u{23F0}\u{1F550}-\u{1F567}\u{231A}\u{23F1}]\uFE0F?\s*(?![^\n]*[:：])/gu, '$1시간: ')
@@ -767,7 +772,7 @@ var Core = (function () {
   /* 장소 앞뒤에 딸려 온 말을 떼고("늘 가던 해방촌 바이닐펍이고요, 듣고 싶은"), 덜 읽은 가게 이름은 끝까지 읽는다("한남동 비스트로" 다음의 "올리브") */
   function fixPlace(T, x) {
     var s = x.place, p; if (!s || x.kind !== 'meet' || /^온라인/.test(s)) return;
-    s = s.replace(/^[가-힣]{1,4}\s?[:：]\s*/, '').replace(/^(?:아침|점심|저녁|밤|낮|오전|오후)에\s/, '').replace(/(\S{2})에서\s.*$/, '$1');
+    s = s.replace(/^(?:같은\s)?곳\s(?=\S+\s?\S)/, '').replace(/(센터|카페|공원|도서관|광장|출구|식당|책방)(?:야|로)$/, '$1').replace(/^[가-힣]{1,4}\s?[:：]\s*/, '').replace(/^(?:아침|점심|저녁|밤|낮|오전|오후)에\s/, '').replace(/(\S{2})에서\s.*$/, '$1');
     s = s.replace(new RegExp('^(?:행사\\s?|모임\\s?)?' + (/^where/i.test(s) ? 'where' : '(?:장\\s?소|위\\s?치)') + '\\s*[:：|]?\\s*(?=[가-힣A-Za-z0-9])', 'i'), '').replace(/^(?:늘\s|항상\s|그대로\s|똑같이\s)?(?:그렇듯|가던|하던\s?대로|하러)\s+(?=\S{2})/, '').replace(/^(?:늘|항상|똑같이|그대로)\s+(?=\S{2})/, '');
     s = s.replace(/([가-힣A-Za-z0-9]{2})(?:이고요?|이구요?|이며|인데요?|이야(?=$|[.,!]))(?:[\s,.!].*)?$/, '$1').replace(/[\s.,!~]+$/, '').replace(/,\s?(?:문|주차|늦|도착|입장|[^,]*(?:시|요|다|시간|분)$).*$/, '').trim();
     s = s.replace(/^[^가-힣A-Za-z0-9\[(]+/, '').replace(/(?:으로|로)\s(?:같|동일|그대로|변함).*$/, ''); if (s.length < 2) s = x.place;
@@ -797,7 +802,7 @@ var Core = (function () {
   var SPOT = '(?:집결\\s?장소|집결지|오시는\\s?곳|어디|집\\s?결|집합|모이는\\s?곳|모임\\s?장소|행사\\s?장소|교육\\s?장소|장\\s*소|위\\s*치|곳|구\\s?장|아지트|합주실|연습실|대국장|강의실|화실|where|place|location)';
   /* 묻지 않아도 될 만큼 분명한 장소: 이름표나 날짜·시간 바로 뒤, 줄 맨 앞, 괄호 안에서 시작해 조사나 부호로 끝난다 */
   function firmPlace(T, x) {
-    var s = x.place, i = -1; if (!s || /\d\s?시|요일|일정|정리|안내|공지|니다|날짜|[:：,，]|(?:모임|수업|강의|체험|생일|생신)$/.test(s) || /^(?:근처|체육관|카페|공방|식당|스튜디오|도서관|학교|회사|성당|교회|강의실|연습실|세미나실|(?!우리집)[가-힣]*집)$/.test(s)) return false;
+    var s = x.place, i = -1; if (!s || !(PLACE_END.test(s) || VENUE.test(s) || new RegExp('^' + AREA + '(?:\\s|$)').test(s) || /\d\s?(?:층|호|관|번)|[가-힣]점$|^온라인|우리\s?집/.test(s) || new RegExp(s.replace(RXQ, '\\$&') + '(?:에서|\\s?(?:앞|입구))').test(T) || new RegExp(SPOT + '[^\\n가-힣]{0,4}(?:[는은]\\s)?[^가-힣A-Za-z0-9\\n]*' + s.replace(RXQ, '\\$&')).test(T)) || /^(?:드디어|이번|우리들|모두|다들|벌써|역시|혹시|그냥|일단|크루|클럽|팀)\s|크루|클럽|동호회/.test(s) || /\d\s?시|요일|일정|정리|안내|공지|니다|날짜|[:：,，]|(?:모임|수업|강의|체험|생일|생신)$/.test(s) || /^(?:근처|체육관|카페|공방|식당|스튜디오|도서관|학교|회사|성당|교회|강의실|연습실|세미나실|(?!우리집)[가-힣]*집)$/.test(s)) return false;
     while ((i = T.indexOf(s, i + 1)) >= 0) {
       var a = T.slice(Math.max(0, i - 40), i), b = T.slice(i + s.length, i + s.length + 24);
       if (!FIRM_AT.test(a) || /(?:카페|식당|바|펍|책방|서점|공방|갤러리|스튜디오|극장|홀|집)$/.test(s) && /^ (?!(?:앞|뒤|옆|안|입구|정문|후문|근처|주차장|그대로)(?:에서)?(?:\s|$))[가-힣A-Za-z0-9]{1,8}(?:에서|\s*(?:\n|$))/.test(b)) continue;
@@ -815,7 +820,7 @@ var Core = (function () {
   }
   var FIRM_ON = new RegExp('(?:^|\\n)[^가-힣A-Za-z0-9\\n]*$|(?:' + T_SRC + ')\\)?\\s*(?:에|부터)?[\\s,/·|-]+$|(?:요일|[월화수목금토일]욜|\\d일|\\d\\s?월)\\)?[\\s,:]+$|[\\]】.!?~:]\\s*$|(?:우리|저희|에서|에|은|는|여러분|안녕하세요|잡았던|예정이던|하시는|하던|하는|하신|그리고|먼저|다음|이번|온라인|오프라인|정기|새해부터|크리스마스|신년|연말)\\s$|,\\s$');
   function firmTitle(T, x) {
-    var s = x.title || '', i = -1, w = s.split(' ').pop(); T = T.replace(/(\S\s)(?:다음|이번)\s(?=모임|정모|수업)/g, '$1').replace(/[‘’'"“”「」]/g, ''); s = s.replace(/[‘’'"“”「」]/g, ''); if (s.length > 24 || PLAIN_NAME.test(s) || !(STRONG.test(w) || ACT.test(w) || /모임|클럽|크루|식사|잔치|제사/.test(s)) || /^(?:모임|스터디|수업|회의|연습|운동|클래스|강의|레슨|체험|행사|저녁|점심|아침|밥|모임일|동아리|동호회|클럽|크루|파티|일정)$|^(?:아침|점심|저녁)\s/.test(s) || /[가-힣]며\s/.test(s) || /^(?:첫|빠진|다녀온|갔던|하던|마시는|이번|기존|원래|새해부터|저희|진행하던)\s|말고|(?:^|\s)첫\s?(?:모임|수업)|예약|확정/.test(s)) return false;
+    var s = x.title || '', i = -1, w = s.split(' ').pop(); T = T.replace(/(\S\s)(?:다음|이번)\s(?=모임|정모|수업)/g, '$1').replace(/[‘’'"“”「」]/g, ''); s = s.replace(/[‘’'"“”「」]/g, ''); if (s.length > 24 || PLAIN_NAME.test(s) || !(STRONG.test(w) || ACT.test(w) || /모임|클럽|크루|식사|잔치|제사/.test(s)) || /^(?:모임|스터디|수업|회의|연습|운동|클래스|강의|레슨|체험|행사|저녁|점심|아침|밥|모임일|동아리|동호회|클럽|크루|파티|일정|공연|발표)$|^(?:아침|점심|저녁)\s/.test(s) || /[가-힣]며\s|[가-힣]{2}(?:가|은|는|을|를|에|도|만|요|서|고|다|한|된)\s/.test(s) || /^(?:첫|새해|드디어|빠진|다녀온|갔던|하던|마시는|이번|기존|원래|새해부터|저희|진행하던)\s|말고|(?:^|\s)첫\s?(?:모임|수업)|예약|확정/.test(s)) return false;
     while ((i = T.indexOf(s, i + 1)) >= 0) {
       if (!FIRM_ON.test(T.slice(Math.max(0, i - 30), i))) continue;
       var b = T.slice(i + s.length, i + s.length + 16);
@@ -1245,10 +1250,97 @@ var Core = (function () {
   function parseAll(text, nowISO) { var r = parse1(text, nowISO); if (r.items.length) unsure(normalize(text), r, (nowISO || today()).slice(0, 10)); return r; }
   /* 자신 없음 알아채기: 무엇이 맞는지 정하지 않는다. 고른 값과 다투는 말이 글에 남아 있거나 고른 까닭이 드러나지 않으면 그 칸에 "맞나요?"를 단다.
      후보가 하나뿐인 짧은 글에는 다툴 말이 없어서 저절로 조용하다 */
+  /* 지난 일을 말하는 토막("오늘 수업은 잘 마쳤고")인가. 거기에만 나온 말은 약속의 이름이 아니다 */
+  var PAST = /마쳤|마무리(?:했|됐|되었)|끝났|끝냈|다녀왔|즐거웠|재[미밌]있?었|좋았(?!던)|고생|수고|감사했|반가웠|뵀|만났|모였|참석해\s?주셔/;
+  function selfName(T) { return clubName(T) || (/(?:^|[\n.!~]\s*)((?:[가-힣A-Za-z0-9]{1,8}\s){0,2}[가-힣A-Za-z0-9]{0,8}(?:반|모임|클럽|크루|스터디|동호회|동아리|교실))(?:은|는|이|가)\s[^\n.]*(?:요일|마다|매[주월])/.exec(T) || [])[1]; } // "○○반은 목요일마다 …"
+  function pastOnly(T, v) {
+    var i = -1, n = 0; if (!v) return false;
+    while ((i = T.indexOf(v, i + 1)) >= 0) { n++; if (!PAST.test(T.slice(i + v.length).split(/[.!?~\n]|고요?,?\s(?=\S+\s)|는데요?\s/)[0] + (/^[^.!?~\n]*?(?:쳤|났|냈|왔|웠|었|았|했|셨)고/.exec(T.slice(i + v.length)) || [''])[0])) return false; }
+    return n > 0;
+  }
+  /* 말없이 틀리기 쉬운 이름과 장소를 마지막으로 바로잡는다. 바로잡을 근거가 없으면 비우고 묻는다 */
+  function rename(T, r) {
+    var its = r.items, head = /^[^가-힣A-Za-z0-9\[【]*[\[【]([^\]】\n]{2,24})[\]】]/.exec(T), L = T.split('\n');
+    // "‘산책 친구들’에 새 일정이 올라왔어요": 앱 이름이 아니라 따옴표 안이 모임이다
+    var app = /['"\[「『<]([^'"\]」』>\n]{2,24})['"\]」』>]\s?(?:모임|채널|그룹)?(?:에서|에)\s(?:새로운\s|새\s?)?(?:일정|정모|모임|번개|이벤트)/.exec(T);
+    its.forEach(function (x) {
+      x.check = x.check || []; x.ask = x.ask || [];
+      var ask = function (f, q, opts) { x[f] = ''; x.check = x.check.filter(function (c) { return c !== f; }); if (!x.ask.some(function (a) { return a.f === f; })) x.ask.push({ f: f, q: q, opts: opts || [] }); };
+      if (x.kind !== 'meet') {
+        // "윌라 오디오북 결제 내역서" 아래의 "이용권: 무제한 듣기 1개월권"은 상품 이름이다
+        var h = /^[^가-힣A-Za-z0-9\n]*([가-힣A-Za-z0-9+][^\n:|\[\]]{1,18}?)\s(?:정기\s?)?(?:결제|구독|이용|구매)\s?(?:내역서?|영수증|명세서|안내|확인서)\s*$/.exec(L[0]), one = /(?:이용권|상품|요금제|플랜)[^:：\n]{0,4}[:：]\s*([^\n]+)/.exec(T);
+        if (its.length === 1 && h && one && x.title && L[0].indexOf(x.title) < 0 && one[1].replace(/\s/g, '').indexOf(x.title.split(' ')[0]) >= 0 && !/카드|은행|뱅크|페이|스토어|고객|회원|정기|자동|월/.test(h[1])) x.title = h[1];
+        if (/(?:^|[^\d])1개월\s?(?:권|이용권)?\s?[(\[]?\s?(?:자동|정기)/.test(T) && !x.repeat) { x.repeat = 'monthly'; x.ask = x.ask.filter(function (a) { return a.f !== 'repeat'; }); }
+        return;
+      }
+      if (app && its.length === 1 && !/^(?:공지|안내|알림)$/.test(app[1]) && (x.title || '').indexOf(app[1]) < 0) { x.title = app[1].trim(); }
+      // 맨 앞 [ ] 안은 모임 이름이다. 장소로 읽었으면 이름으로 돌리고, 장소는 혼자 적힌 줄에서만 다시 찾는다
+      if (head && x.place && x.place.length > 1 && head[1].indexOf(x.place) >= 0 && T.indexOf(x.place, head[0].length) < 0) {
+        var spot = L.slice(1).map(function (l) { return l.replace(/^[^가-힣A-Za-z0-9]+|[\s.!~]+$/g, ''); }).filter(function (l) { return l.length > 1 && l.length < 24 && (PLACE_END.test(l) || /점$/.test(l) || new RegExp('^' + AREA + '(?:\\s|$)').test(l)) && !/\d\s?(?:시|일|원)|[:：]|(?:요|다)$/.test(l); }), club = /크루|클럽|모임|동호회|동아리|스터디|팀/.test(head[1]);
+        if (spot.length === 1) x.place = spot[0]; else if (club) ask('place', '어디서 모이나요?'); else x.check.push('place');
+        if (club) x.title = head[1].trim(); else if (x.check.indexOf('title') < 0) x.check.push('title');
+      }
+      // 지난 일을 말하는 토막에서 온 이름
+      var ago = /^(?:오늘|어제|그제|엊그제|지난(?:번|주|달)?|저번(?:주|달)?)\s+(?=\S)/;
+      if (x.title && (ago.test(x.title) || pastOnly(T, x.title))) {
+        var v = x.title.replace(ago, ''), self = selfName(T);
+        if (self) { x.title = self; if (x.check.indexOf('title') < 0) x.check.push('title'); }
+        else if (v !== x.title && v.length > 1 && !PLAIN_NAME.test(v) && !/^(?:모임|수업|정모|일정|번개|행사|클래스|강의|레슨|저녁|점심|아침)$/.test(v)) { x.title = v; if (pastOnly(T, v) || T.split(v).length < 3) x.check.push('title'); }
+        else ask('title', WHAT, nameHints(T).filter(function (s) { return !ago.test(s); }).concat('모임'));
+      }
+      if (!x.title && !x.mixed && its.length === 1 && x.repeat && x.repeat !== 'none') { var me = selfName(T); if (me && !PLAIN_NAME.test(me)) { x.title = me; x.ask = x.ask.filter(function (a) { return a.f !== 'title'; }); x.check.push('title'); } }
+      if (/[가-힣](?:요|니다|라서|어서|아서|해서|는데)[.,!]?\s/.test((x.title || '').replace(/^[월화수목금토일]요\s/, '')) && x.check.indexOf('title') < 0) x.check.push('title'); // 문장이 딸려 온 이름
+      if (/^다음\s\S{2}/.test(x.title || '') && !PLAIN_NAME.test(x.title.slice(3)) && !/^(?:수업|정모|번개)$/.test(x.title.slice(3))) x.title = x.title.slice(3);
+      // "○○ 동기 여러분~": 부르는 말은 이름이 아니다
+      if (x.title && new RegExp('(?:^|\\n)[^가-힣A-Za-z0-9\\n]*' + x.title.replace(RXQ, '\\$&') + '\\s?(?:여러분|분들|님들|가족들|식구들)').test(T) && T.split(x.title).length === 2 && !GROUP_END.test(x.title) && !/[회반부]$/.test(x.title)) ask('title', WHAT, nameHints(T).concat('모임'));
+    });
+    its.forEach(function (x) {
+      var esc = function (s) { return s.replace(RXQ, '\\$&'); }, doubt = function (f) { if (x[f] && x.check.indexOf(f) < 0 && !x.ask.some(function (a) { return a.f === f; })) x.check.push(f); };
+      if (x.kind !== 'meet') { // 문장이나 "무료 체험"은 구독 이름이 아니다
+        if (x.title && KNOWN_SUB.test(x.title) && /(?:요|\s다)$/.test(x.title)) doubt('title');
+        else if (x.title && (/(?:요|[니었았된한]다|니까|는데)[\s.!~]*$/.test(x.title) || /^(?:무료|체험|\d+일)(?:\s|$)/.test(x.title))) {
+          var f = /(?:^|\n)[^가-힣A-Za-z0-9\n]*([가-힣A-Za-z][^\n:.,!?]{1,20}?)\s(?:\d+\s?(?:일|주|개월|달)(?:간)?\s)?무료/.exec(T); x.title = '';
+          if (f && !/[요다은는을를]$/.test(f[1])) { x.title = f[1]; x.check.push('title'); } else x.ask.push({ f: 'title', q: '무슨 구독인가요?' });
+        }
+        return;
+      }
+      // "드디어 초등학교 동창회": 뒤에 모임을 가리키는 말이 붙은 곳은 장소가 아니라 이름의 앞부분이다
+      if (x.place && new RegExp(esc(x.place) + '\\s(?:동창회|동문회|동기회|모임|동호회|반창회|학부모)').test(T) && !new RegExp(esc(x.place) + '(?:에서|으로|\\s?[,.\\n]|$)').test(T)) {
+        var all = new RegExp('(' + esc(x.place.split(' ').pop()) + '\\s(?:동창회|동문회|동기회|반창회))').exec(T); if (all && !x.title) { x.title = all[1]; x.ask = x.ask.filter(function (a) { return a.f !== 'title'; }); }
+        x.place = ''; if (!x.ask.some(function (a) { return a.f === 'place'; })) x.ask.push({ f: 'place', q: '어디서 모이나요?', opts: [] });
+      }
+      // "강의실 301호로 오지 마세요", "강의실 말고 줌으로"
+      if (x.place && !/^온라인/.test(x.place) && new RegExp(esc(x.place) + '(?:으?로|에)?\\s?(?:(?:오|가|모이)지\\s?(?:마|않|말)|말고|아니[고라]|대신)').test(T)) {
+        x.place = ''; if (/구글\s?(?:밋|미트)|줌|zoom|온라인|화상|디스코드|게더/i.test(T)) x.place = '온라인'; else x.ask.push({ f: 'place', q: '어디서 모이나요?', opts: [] });
+        doubt('place');
+      }
+      if (x.title && /^(?:새해|올해|내년|드디어|눈\s|비\s|\d+월\s)/.test(x.title) && !/^새해\s?(?:맞이|해돋이|파티|복)/.test(x.title)) doubt('title');
+      if (x.title && new RegExp('^(?:아침|점심|저녁|밤|공연|발표|연습|수업|강의)$').test(x.title) && (T.length > 60 || new RegExp(x.title + '[을를]').test(T))) doubt('title');
+      if (!validDate(x.date)) return;
+      // "1월, 2월, 3월 마지막 주 수요일": 달을 죽 적은 것은 매달 같은 때 되풀이한다는 말이다
+      var y = +x.date.slice(0, 4), late = function (m) { return m < +x.date.slice(5, 7) ? y + 1 : y; }, ml = /((?:\d{1,2}월(?:\s?[,·와과]\s?|\s)){1,}\d{1,2}월)\s?(마지막|첫째|둘째|셋째|넷째)\s?주?\s?([월화수목금토일])요일/.exec(T);
+      if (ml && (!x.repeat || x.repeat === 'none')) {
+        var mm = ml[1].match(/\d+/g).map(Number), e = mm[mm.length - 1], n = { 첫째: 1, 둘째: 2, 셋째: 3, 넷째: 4 }[ml[2]], w = '일월화수목금토'.indexOf(ml[3]), end = n ? nthOf(late(e), e, w, n) : nthOf(late(e), e, w, 5) || nthOf(late(e), e, w, 4);
+        if (mm.every(function (q, i) { return !i || q === mm[i - 1] % 12 + 1; }) && end > x.date) { x.repeat = n ? 'monthlyNth' : 'monthlyLast'; x.until = end; }
+      }
+      if (x.repeat && x.repeat !== 'none') {
+        var o = tidy(Object.assign({}, x, { id: 'x', title: 'x', notes: {} })), at = function (a) { return iso(late(+a[1]), +a[1], +a[2]); };
+        // "2월 25일 공연으로 마무리"
+        var fin = /(\d{1,2})월\s?(\d{1,2})일[^\n.!?]{0,14}(?:마무리|마지막|종강|종료|끝)/.exec(T);
+        if (fin && !x.until && validDate(at(fin)) && at(fin) > x.date) { x.until = at(fin); }
+        // 끝나는 달만 적혔어도 날짜를 다 적어 두었으면 적힌 마지막 날에 끝난다
+        if (x.until && o) { var days = occ(Object.assign({}, o, { until: x.until }), x.date, x.until), z = days.length && days[days.length - 1].date; if (z && z < x.until && days.length > 1 && new RegExp('(?:^|\\D)' + +z.slice(5, 7) + '(?:\\/|\\.|월\\s?)' + +z.slice(8) + '(?!\\d)').test(T)) x.until = z; }
+      }
+    });
+    its.forEach(function (x) { if (x.kind === 'meet' && x.title && /^(?:다음|이번)\s(?:모임|수업|정모|번개|일정)$/.test(x.title)) { x.title = ''; x.check = x.check.filter(function (c) { return c !== 'title'; }); x.ask.push({ f: 'title', q: WHAT, opts: ['모임'] }); } });
+    // 한 건만 읽었는데 "이번 달 스터디는 … 하고요, 수료 파티는 …"처럼 날짜와 시간이 붙은 토막이 둘이면 더 있다고 알린다
+    if (its.length === 1 && its[0].kind === 'meet' && !CHANGED.test(T) && (T.match(new RegExp('\\d{1,2}\\s?(?:월\\s?|\\/)\\d{1,2}[^\\n.!?\\d]{0,12}?' + T_SRC, 'g')) || []).length > 1 && /[은는]\s[^\n]*(?:하고요?|이고요?|있고요?),?\s[^\n]*[은는]\s/.test(T)) r.onlyOne = true;
+  }
   function unsure(T, r, now) {
+    rename(T, r);
     var its = r.items, ev = evidence(T, its, now), L = T.split('\n'), many = its.length > 1, cd = ev.cand;
     var talk = L.filter(function (l) { return /[?？]|[ㅋㅎㅇㅠ]{2}/.test(l); }).length > 0 && L.filter(function (l) { return /^\s*(?:\[?[가-힣A-Za-z]{1,6}\]?\s?[:：]\s*)?(?:[ㅇㄴㄱㅋ]{2,}|그럼|그래|좋아|좋지|굿|오케이|ok|콜|넵|네[ ,!~]|응|아 |오 |헐|나도|나는|난 )/i.test(l); }).length > 0; // 여럿이 주고받은 말
-    var turn = /쉬|쉽니|휴[강관무]|빼고|제외|말고|대신|늦[춰추췄출]|미[뤄루룹뤘룰]|당[겨기깁]|옮[기겨깁긴길]|바[뀌뀐뀝꿔]|변경|원래|기존|취소|아니[고라]|만\s?(?:예외|특별)/.test(T.replace(/(?:비|우천|눈|폭우)(?:가|이)?\s?(?:오|시)[^\n.]*/g, '')), off = /취소(?:돼|되어|되었|됐|합니다|해요)|(?:열리|진행되|진행하|모이)지\s?(?:않|못)|않게\s?되|못\s?(?:하게|열|모이|합)|안\s?(?:합니다|해요|모여|열)|무산|미달|환불|없던\s?(?:일|걸)/.test(T);
+    var turn = /쉬|쉽니|휴[강관무]|빼고|제외|말고|대신|늦[춰추췄출]|미[뤄루룹뤘룰]|당[겨기깁]|옮[기겨깁긴길]|바[뀌뀐뀝꿔]|변경|원래|기존|취소|아니[고라]|만\s?(?:예외|특별)/.test(T.replace(/(?:비|우천|눈|폭우)(?:가|이)?\s?(?:오|시)[^\n.]*/g, '')), off = /취소(?:해야|할|하자|해\s?줘|돼|되어|되었|됐|합니다|해요)|(?:열리|진행되|진행하|모이)지\s?(?:않|못)|않게\s?되|못\s?(?:하게|열|모이|합)|안\s?(?:합니다|해요|모여|열)|무산|미달|환불|없던\s?(?:일|걸)/.test(T);
     if (L.filter(function (l, i) { return /^\s*(?:[①-⑳]|\d\s?[.)]\s|[-•■▶▪*]\s)/.test(l) && /[매격]\s?[주월달]|\d/.test(l) && (cd.date.concat(cd.day).some(function (c) { return c.ln === i && !c.due; }) || /매[주월달]|격주/.test(l)) && (cd.time.some(function (c) { return c.ln === i && !c.due; }) || scanMoney(l).length); }).length > its.length) r.onlyOne = true; // 줄마다 일정이 있는데 덜 읽었다
     its.forEach(function (x, n) {
       x.check = x.check || []; x.ask = x.ask || [];
@@ -1272,7 +1364,7 @@ var Core = (function () {
         if (often && !rep || rep && nth && !/^monthly/.test(x.repeat)) doubtful('repeat');
         // 이름: 시키는 말이거나 문장이 잘린 것이다
         if (/(?:[해하]|하며|하고|니다|세요|까지|부터|에서|마다|[은는을를])$|^[@#|]|니다|\d\s?(?:월|일|시|원)|^[가-힣]{1,4}[는던]\s/.test(x.title.replace(/(^|[\s\]»)])\d{1,2}월(?=\s(?:첫\s|정기\s?)?[가-힣]*(?:모임|산행|출사|상영회|시음회|감상회|세미나|독서|합평|정모|마지막\s출사)|$)/, '$1'))) doubtful('title');
-        if (/^(?:모임일|행사일|동아리|동호회|클럽|크루|소모임|모임명|일정)$/.test(x.title)) doubtful('title');
+        if (/^(?:모임일|행사일|공연|발표|아침|동아리|동호회|클럽|크루|소모임|모임명|일정)$/.test(x.title)) doubtful('title');
         if (many && ln >= 0 && L[ln].indexOf(x.title) < 0 && /^[^가-힣A-Za-z\n]*[가-힣][^|\d]*\|/.test(L[ln])) doubtful('title');
         if (x.place && /니다|날짜|안내/.test(x.place)) doubtful('place');
         // 시간도 장소도 없으면 모임이 아닐 수 있다
@@ -1286,7 +1378,7 @@ var Core = (function () {
           var B = NQ(O).indexOf(x.place) < 0 ? NQ(T) : NQ(O), pi = B.indexOf(x.place), pl = pi < 0 ? '' : L[(B === NQ(O) && many && ln >= 0 ? ln : 0) + B.slice(0, pi).split('\n').length - 1], after = pi < 0 ? '' : B.slice(pi + x.place.length, pi + x.place.length + 8);
           if (/\d\s?시|요일|일정|정리|안내|공지/.test(x.place) || !/^[^가-힣A-Za-z]*(?:(?:집결|모임|행사)?\s?장\s*소|위치|곳|어디|구장|모이는\s?곳|집결지)(?:[^:：\n]{0,6}[:：|]|\s)/.test(pl) && !/^(?:\s?\([^)]*\))?\s?(?:에서|으로|로\s|에\s|입니다|이에요|예요|집결|집합|입구로)/.test(after) && !/[@📍]/.test(pl) && !alone || many && ln >= 0 && pl !== L[ln] && !/장소|에서/.test(pl)) doubtful('place');
         }
-        if (rep && !x.until && !asked('until') && /마지막(?!\s?(?:주|[월화수목금토일]요))|종강|총\s?\d|\d\s?회차|한\s?달\s?(?:동안|간)|시즌|까지/.test(T.replace(/[^\n]*(?:신청|접수|마감|입금|회신|댓글|올려|제출|보내)[^\n]*/g, ''))) x.ask.push({ f: 'until', q: '언제까지 하는 모임인가요?', opts: [] });
+        if (rep && !x.until && !asked('until') && /마지막(?!\s?(?:주|[월화수목금토일]요))|종강|총\s?\d|\d\s?회차|한\s?달\s?(?:동안|간)|시즌|마무리|까지/.test(T.replace(/[^\n]*(?:신청|접수|마감|입금|회신|댓글|올려|제출|보내)[^\n]*/g, ''))) x.ask.push({ f: 'until', q: '언제까지 하는 모임인가요?', opts: [] });
       } else {
         if (!x.amount && cd.time.some(own)) { r.onlyOne = true; ['title', 'date'].forEach(doubtful); } // 금액은 없고 시간이 있으면 결제가 아니라 모임일 수 있다
         var won = scanMoney(T).filter(function (m) { return !NOTPAY.test(T.slice(Math.max(0, m.s - 14), m.s)) && !/(?:누적|잔액|남은\s?돈)[^\d]{0,4}$/.test(T.slice(Math.max(0, m.s - 9), m.s)); }), vs = won.map(function (m) { return m.v; }).filter(function (v, i, l) { return l.indexOf(v) === i; });
@@ -1297,7 +1389,16 @@ var Core = (function () {
       }
     });
   }
+  /* "오늘 모임 다들 고생 많으셨어요!", "지난주 토요일에 다녀왔는데 …": 지난 일을 말하는 토막을 지운다 */
+  function dropPast(t) { // 앞으로의 날짜가 남을 때만. 다 지난 이야기면 원래대로 읽어 넣지 않는다
+    var gone = false, a = String(t || '').split(/(\n|[.!?~]+(?=\s)|(?:고요?|는데요?),?(?= ))/), rest = a.map(function (s, i) { // 짝수는 토막, 홀수는 그 끝
+      if (i % 2) { var g = gone; gone = false; return g && s !== '\n' ? ' ' : s; }
+      gone = /^[^가-힣A-Za-z0-9\[]*(?:오늘|어제|그제|엊그제|지난\s?(?:번|주|달)?|저번\s?(?:주|달)?)\s?[가-힣]/.test(s) && PAST.test(s + (a[i + 1] || '')); return gone ? '' : s;
+    }).join('');
+    return /\d\s?(?:월|일|\/\s?\d)|요일|내일|모레/.test(rest) && new RegExp(T_SRC).test(rest) ? rest : t;
+  }
   function parse1(text, nowISO) {
+    if (!jsonish(text)) text = dropPast(text);
     if (jsonish(text)) return { items: [], skip: 'json' };
     var sn = season(text, nowISO); if (sn) { sn.items.forEach(function (x) { if (x.place && !/^온라인/.test(x.place) && (broken(normalize(text), x.place.split(' ')[0]) || normalize(text).indexOf(x.place) < 0)) x.place = placeBefore(normalize(text)); }); return sn; }
     var r = parseAll0(text, nowISO), T = normalize(text), day = (nowISO || today()).slice(0, 10);
@@ -1775,7 +1876,7 @@ var Core = (function () {
       hadOld = findMoved(S, T, wipe) || hadOld;
       // 바뀌기 전 장소 이름이 뒤에 다시 나와도("파스타집 예약 꽉 찼대") 장소로 읽지 않는다
       gone.join(' ').split(/[^가-힣A-Za-z0-9]+/).forEach(function (w) {
-        if (w.length < 3 || /^\d/.test(w) || /요일$|출구$/.test(w)) return;
+        if (w.length < 3 || new RegExp('^' + AREA + '$').test(w) || /^\d/.test(w) || /요일$|출구$/.test(w)) return;
         var at = -1; while ((at = S.work.indexOf(w, at + 1)) >= 0) S.work = blank(S.work, at, at + w.length);
       });
       // 모임 이름이 바뀌기 전 토막에만 적혀 있을 때 ("1/20 북클럽 → 1/27로 변경")
@@ -2245,7 +2346,7 @@ var Core = (function () {
     // 이름이 아닌 것에 붙은 이름표 줄과 "(12월분)"은 버리고, 돈을 받는 곳에 붙은 이름표는 이름표만 뗀다
     var PAYEE = /(^|\n)[^가-힣A-Za-z\n]*(?:받는\s?(?:곳|분|사람)|가맹점명?|이용처|사용처|이체처|적요|내역|내용)\s*[:：]?\s+(?=[^\n]*[가-힣A-Za-z])/;
     T = T.replace(/\(\s?\d{1,2}\s?월\s?(?:분|납부분|청구분)?\s?\)/g, ' ').replace(/(^|\n)[^가-힣A-Za-z\n]*(?:결제\s?(?:수단|방법|방식|계좌)|(?:자동\s?)?(?:이체|결제|출금|납부|청구|승인|이용|거래)\s?(?:일시|일자|시각|시간|일|주기)|구분|일시|일자|승인\s?번호|(?:이체|출금)\s?계좌|나간\s?날|나간\s?돈|금액|잔액|남은\s?돈)(?=[\s:：])[^\n]*/g, function (x, a) { return KNOWN_SUB.test(x) ? x : a; });
-    var py = PAYEE.exec(T), pn = py && T.slice(py.index + py[0].length).split('\n')[0].replace(/\([^)]*\)|(?:월\s?)?정기\s?(?:구독|결제)|자동\s?(?:이체|결제|납부)|[\d,]+\s?원.*$/g, ' ').replace(/\s+/g, ' ').trim(); if (pn && pn.length >= 2 && pn.length <= 24 && !/은행|뱅크|\d{3}/.test(pn)) return pn;
+    var py = PAYEE.exec(T), pn = py && T.slice(py.index + py[0].length).split('\n')[0].replace(/\([^)]*\)|(?:월\s?)?정기\s?(?:구독|결제)|자동\s?(?:이체|결제|납부)|[\d,]+\s?원.*$/g, ' ').replace(/\s+/g, ' ').trim(); if (pn && pn.length >= 2 && pn.length <= 24 && !/은행|뱅크|\d{3}|\*|님$/.test(pn)) return pn;
     if (!/[가-힣A-Za-z]/.test(T)) T = T0;
     var m, GEN = /((?:요금|가격|구독료)\s?(?:인상|인하|변경)|인상(?=\s|$)|구독료|정기\s?구독|구독|월\s?회비|이용권|자동\s?결제|카드\s?결제|요금제|요금이|요금|실패|한도\s?초과|연간|월간|정기\s?결제|결제\s?안내|안내|결제\s?완료|결제|무료\s?체험|무료\s?이용(?:\s?기간)?|무료\s?기간|체험판|체험|갱신\s?안내|갱신|이용료|자동이체|매월|매달|회원님의|회원님|고객님의|고객님|프리미엄\s?멤버십이?|멤버십이?|계정\s?공유)/g;
     function clean(s) { return s.replace(/[\[\]<>【】()'"*]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s:\-·,.]+|[\s:\-·,.]+$/g, '').replace(/(\s+(한\s?달|첫\s?달|\d+일|체험판|정기|자동|카드|월|연|이번\s?달|이번|및|과|와|의|이|가|은|는))+$/, '').slice(0, 30); }
@@ -2923,7 +3024,6 @@ var Core = (function () {
     });
     return L.length > 1 ? L.join('\n') : '';
   }
-  var KIN = /^(엄마|아빠|어머니|아버지|누나|형|언니|오빠|동생|할머니|할아버지|이모|삼촌|고모|남편|아내|부모님|선생님|교수님|팀장님|대표님|선배|후배)$/;
 
   // ───────────────────────── 휴대폰 캘린더 파일(.ics)
   function icsEsc(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r/g, '').replace(/\n/g, '\\n'); }

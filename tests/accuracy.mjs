@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15, SET16, SET17, SET18, SET19, SET20, SET21, SET22, SET23, SET24, SET25 } from './accuracy_cases.mjs';
+import { SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15, SET16, SET17, SET18, SET19, SET20, SET21, SET22, SET23, SET24, SET25, SET26, SET27, SET28 } from './accuracy_cases.mjs';
 
-export const NOW = '2026-12-24T22:00:00+09:00', SETS = [SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15, SET16, SET17, SET18, SET19, SET20, SET21, SET22, SET23, SET24, SET25];
+export const NOW = '2026-12-24T22:00:00+09:00', SETS = [SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15, SET16, SET17, SET18, SET19, SET20, SET21, SET22, SET23, SET24, SET25, SET26, SET27, SET28];
 const plain = x => (x || '').replace(/['"]/g, '').trim();
 const hit = (want, got) => want instanceof RegExp ? want.test(got || '') : want.map(x => x === null ? '' : plain(x)).includes(plain(got));
 export function judge(C, text, want) {
