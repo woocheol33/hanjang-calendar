@@ -11,6 +11,8 @@ const plain = x => (x || '').replace(/['"]/g, '').trim();
 const hit = (want, got) => want instanceof RegExp ? want.test(got || '') : want.map(x => x === null ? '' : plain(x)).includes(plain(got));
 export function judge(C, text, want) {
   const r = C.parseAll(text, NOW);
+  // 시즌으로 묶은 모임은 회차 날짜로 펼쳐서 하나씩 견준다. 날짜가 하나라도 다르거나 남으면 그대로 틀림이다
+  if (r.season && want.length > 1) r.items = r.items.flatMap(x => C.occ({ ...x, id: 'x', skips: [], moves: {} }, x.date, x.until).map(o => ({ ...x, date: o.date, repeat: 'none', until: null })));
   return judgeItems(r.items, r.onlyOne || r.items.some(x => (x.notes || []).some(n => /하나만/.test(n.t))), want);
 }
 export function judgeItems(items, told, want) { // told: 빠뜨린 것이 있다고 알렸는가. Claude의 답도 같은 자로 잰다

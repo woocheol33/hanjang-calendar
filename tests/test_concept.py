@@ -122,7 +122,7 @@ class Built(unittest.TestCase):
         # 그림을 찍을 때 마지막 화면에 적힌 글을 gif의 설명 칸에 함께 적어 둔다
         last = (ROOT / "docs/use.gif").read_bytes().split("마지막 화면: ".encode())
         self.assertEqual(len(last), 2, "마지막 화면을 적지 않은 gif")
-        self.assertTrue(last[1].decode("utf-8", "ignore").startswith("1월 17,000원 모임 1번"))
+        self.assertTrue(last[1].decode("utf-8", "ignore").startswith("1월 모임 1번"))
 
     def test_guide_is_embedded(self):
         """'Claude에게 읽히기'가 복사하는 설명은 붙여넣기.md와 한 글자도 다르지 않아야 한다."""
@@ -133,7 +133,8 @@ class Built(unittest.TestCase):
             self.assertNotIn("/*GUIDE*/", t)
             # 글을 주소에 싣지 않고, 새 탭으로만 연다
             self.assertEqual(re.findall(r"https://claude\.ai[^'\"\s]*", t), ["https://claude.ai/new"])
-            self.assertIn("href:'https://claude.ai/new',target:'_blank',rel:'noopener noreferrer'", t)
+            self.assertIn("href:AIS.claude.url,target:'_blank',rel:'noopener noreferrer'", t)
+        self.assertEqual(re.findall(r"https://chatgpt\.com[^'\"\s]*", t), ["https://chatgpt.com/"])
 
     def test_site_is_installable(self):
         t = self.site.read_text(encoding="utf-8")

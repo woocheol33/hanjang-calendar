@@ -18,6 +18,49 @@ let fail = 0;
 function ok(cond, name) { if (!cond) { fail++; console.log('✗', name); } else if (verbose) console.log('✓', name); }
 function eq(a, b, name) { ok(JSON.stringify(a) === JSON.stringify(b), name + (JSON.stringify(a) === JSON.stringify(b) ? '' : '  ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b))); }
 
+// ── 멤버십, 남은 한 줄, 한 해 돌아보기
+{
+  const raw = { v: 1, wish: ['클라이밍 배우기', '클라이밍 배우기', 3], items: [
+    { id: 'a', kind: 'meet', title: '독서모임', type: 'book', date: '2026-09-12', time: '15:00', repeat: 'monthlyNth', until: '2027-01-09', pass: { amount: 240000, from: '2026-09-01', until: '2027-01-09' }, went: { '2026-09-12': true, '2026-10-10': true, '2026-12-12': false }, got: { '2026-11-14': ' 느리게 읽기 ' } },
+    { id: 'b', kind: 'meet', title: '헬스', date: '2026-12-01', pass: { amount: 100, from: '2026-12-31', until: '2026-12-01' } }] };
+  const d = C.readDoc(raw).doc, now = '2026-12-26', a = d.items[0], u = C.passUse(d, a, now);
+  eq(d.wish, ['클라이밍 배우기'], '해 보고 싶은 것은 글만, 한 번씩');
+  ok(!d.items[1].pass, '끝나는 날이 더 빠른 멤버십은 버린다');
+  eq([u.went, u.per, u.left], [3, 80000, 1], '한 줄을 남긴 날도 간 것으로 세고, 못 간 날은 빼고 나눈다');
+  eq([C.monthMoney(d, '2026-09').krw, C.monthMoney(d, '2026-10').krw], [240000, 0], '멤버십은 낸 달에 한 번만 센다');
+  const two = C.clone(d); two.items.push(Object.assign(C.clone(a), { id: 'c', date: '2027-01-09' })); two.items[0].until = '2026-12-31';
+  eq([C.monthMoney(two, '2026-09').krw, C.passUse(two, two.items[0], now).all], [240000, 5], '앞으로의 모임만 고쳐 둘로 나뉘어도 한 번만 센다');
+  const y = C.yearBook(d, 2026, now); eq([y.went, y.lines.length, y.lines[0].text], [3, 1, '느리게 읽기'], '한 해 돌아보기');
+  ok(C.things(d, now).some(t => /멤버십이 14일 뒤/.test(t.text)), '멤버십이 끝나기 두 주 전에 알린다');
+  eq(C.readDoc(C.slim(d)).doc.items[0].got, a.got, '주소로 옮겨도 한 줄이 남는다');
+}
+// ── 한 시즌 공지
+{
+  const now = '2026-12-26T10:00', one = t => { const r = C.parseAll(t, now); return r.items.map(x => [x.title, x.date, x.time, x.end, x.place, x.repeat, x.until, x.pass ? x.pass.amount : 0]); };
+  const A = '[트레바리] 브랜드 읽는 밤 시즌 안내\n안녕하세요, 반갑습니다.\n일정: 매월 둘째 주 토요일 오후 3시~6시 40분\n1회차 11월 14일(토)\n2회차 12월 12일(토)\n3회차 1월 9일(토)\n4회차 2월 13일(토)\n장소: 트레바리 강남 아지트\n시즌 멤버십 240,000원 (4회)\n독후감은 이틀 전까지 제출해 주세요.';
+  eq(one(A), [['트레바리 브랜드 읽는 밤', '2026-11-14', '15:00', '18:40', '트레바리 강남 아지트', 'monthlyNth', '2027-02-13', 240000]], '회차가 적힌 시즌은 지난 회차부터 마지막 회차까지 한 모임이다');
+  ok(!C.hard(A, C.parseAll(A, now), '2026-12-26'), '다 읽은 시즌 공지는 Claude에게 떠넘기지 않는다');
+  eq(one("트레바리 '마케팅 읽는 밤' 새 시즌\n매월 둘째 주 토요일 오후 3시, 강남 아지트\n첫 모임 2027년 1월 9일, 총 4회\n시즌 멤버십 24만원"), [["트레바리 '마케팅 읽는 밤'", '2027-01-09', '15:00', null, '강남 아지트', 'monthlyNth', '2027-04-10', 240000]], '첫 모임과 횟수로 마지막 날을 셈한다');
+  ok(!C.parseAll(A.replace('1월 9일(토)', '1월 10일(토)'), now).season, '요일이 안 맞으면 시즌으로 묶지 않는다');
+  ok(!C.parseAll('글쓰기 워크숍\n1회 1/7(목) 19:30 나를 소개하는 글\n2회 1/14(목) 19:30 장면 쓰기', now).season, '회차마다 주제가 다르면 묶지 않는다');
+  ok(!C.parseAll(A.replace('(4회)', '(4회), 할인가 200,000원'), now).season, '금액이 둘이면 고르지 않는다');
+  const d = C.readDoc({ items: ['2026-11-14', '2026-12-12', '2027-01-09'].map((x, i) => ({ id: 'r' + i, kind: 'meet', title: '독서', date: x, went: i < 2 ? { [x]: true } : {}, ...(i === 1 ? { pass: { amount: 90000, from: '2026-11-14', until: '2027-01-09' } } : {}) })) }).doc, u = C.passUse(d, d.items[2], '2026-12-26');
+  eq([u.went, u.per, u.left], [2, 45000, 1], '회차마다 따로 넣은 모임도 이름이 같으면 같은 멤버십이다');
+}
+// ── Claude나 ChatGPT가 만든 링크
+{
+  const L = s => { const r = C.readLink(s); return r && [r.doc.items.map(i => [i.title, i.date, i.time || (i.kind === 'sub' ? i.amount + i.currency : ''), i.place || '', i.repeat].join('|')), r.bad]; };
+  eq(L('meet~러닝_크루~2027-01-06~20:00~여의나루역_2번_출구~weekly;sub~챗GPT~2027-01-12~20USD~monthly'), [['러닝 크루|2027-01-06|20:00|여의나루역 2번 출구|weekly', '챗GPT|2027-01-12|20USD||monthly'], 0], '두 건을 한 링크로');
+  eq(L(encodeURIComponent('meet~독서모임~2027-01-09~1500~~none')), [['독서모임|2027-01-09|15:00||none'], 0], '브라우저가 바꿔 적은 주소도 읽는다');
+  eq(L('meet~가~2027-13-01~~~none;sub~나~2027-01-05~17,000~monthly;meet~다~2027-01-05~25:00~~none;meet~라~2027-01-05~~~sometimes'), null, '틀린 날짜, 금액, 시간, 되풀이는 넣지 않는다');
+  eq(L('meet~100%_모임~2027-01-05~~~none')[0], ['100% 모임|2027-01-05|||none'], '퍼센트가 들어간 이름');
+  ok(C.readLink('meet~가~2027-01-05~~~none').doc.items[0].id === C.readLink('meet~가~2027-01-05~~~none').doc.items[0].id, '같은 링크를 두 번 눌러도 둘이 되지 않는다');
+}
+{
+  const r = C.parseAll('12/29(화) 저녁 8시 강남에서 배드민턴\n1/5(화)는 같은 시간 잠실', '2026-12-26T10:00').items;
+  eq([r.length, r[1].time, r[1].place], [2, '20:00', '잠실'], '"같은 시간"은 앞줄의 시간을 쓰고 장소를 비우지 않는다');
+}
+
 // ── 글 읽기
 // 알면서 남겨 둔 것: 아무 표시 없이 동네 이름만 있는 장소(8, 20), "주말에 한번 볼까?"(27, 약속인지 묻는 쪽으로 바꿈)
 // 14, 27: 날짜도 시간도 없는 말은 이제 잡담으로 넘기고 '그래도 직접 넣기'만 남긴다 (틀리게 넣는 것보다 비우는 쪽)

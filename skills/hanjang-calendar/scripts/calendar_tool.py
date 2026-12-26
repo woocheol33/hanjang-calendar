@@ -9,6 +9,7 @@
   calendar_tool.py google  [ID ...]        구글 캘린더에 넣을 내용(되풀이 규칙과 눌러서 넣는 주소)
   calendar_tool.py people                 사람마다 마지막으로 본 날과 다음 약속, 요즘 못 본 사람
   calendar_tool.py cut                    안 쓰는 구독과 1년에 나가는 돈
+  calendar_tool.py year    [--해 2026]     한 해 동안 다녀온 횟수, 남긴 한 줄, 해 보고 싶은 것
   calendar_tool.py html    [--out 한장달력.html]
   calendar_tool.py ics     [--out 한장달력.ics]
   calendar_tool.py import  < 내보낸파일.json    화면에서 바꾼 내용을 합친다
@@ -29,7 +30,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "assets" / "index.html"
 SEED = re.compile(r'(<script type="application/json" id="seed">)(.*?)(</script>)', re.S)
 MEET = {"type": "etc", "time": None, "end": None, "place": "", "repeat": "none", "until": None, "prep": "", "prepDue": None,
-        "fee": None, "memo": "", "with": [], "host": False, "skips": [], "moves": {}, "went": {}, "came": {}, "notes": {}}
+        "fee": None, "memo": "", "with": [], "host": False, "skips": [], "moves": {}, "went": {}, "came": {}, "notes": {}, "got": {}}
 SUB = {"currency": "KRW", "repeat": "monthly", "trialEnds": None, "cancelled": None, "used": {}, "memo": "", "color": None}
 TYPES = {"book", "run", "study", "meal", "talk", "etc"}
 MEET_REPEATS = ("none", "weekly", "biweekly", "monthlyDate", "monthlyNth", "monthlyLast")
@@ -102,6 +103,16 @@ def tidy(raw):
             raise Bad("feeBy는 month(한 달에 한 번)만 적습니다. 갈 때마다 내면 뺍니다.")
         if not item["fee"] or not item.get("feeBy"):
             item.pop("feeBy", None)
+        ps = item.pop("pass", None)  # 멤버십: 한 번에 내고 정한 날까지 다닌다
+        if ps is not None:
+            if not isinstance(ps, dict):
+                raise Bad('pass는 {"amount": 240000, "from": "2027-01-09", "until": "2027-04-30"}처럼 적어 주세요.')
+            ps = {"amount": number(ps.get("amount"), "pass의 amount"), "from": day(ps.get("from"), "pass의 from"), "until": day(ps.get("until"), "pass의 until")}
+            if ps["until"] < ps["from"]:
+                raise Bad("pass의 until이 from보다 빠릅니다.")
+            if ps["amount"]:
+                item["pass"] = ps
+        item["got"] = {day(k, "got의 날짜"): str(v).strip()[:300] for k, v in (item.get("got") or {}).items() if str(v).strip()}
         item["with"] = names(item.get("with"), "with")
         item["host"] = item.get("host") is True
         item["came"] = {day(k, "came의 날짜"): names(v, "came") for k, v in (item.get("came") or {}).items()}
@@ -259,6 +270,13 @@ def listing(data, year, month):
                 if not free:
                     total[it["currency"]] += price_on(it, d)
                 rows.append((d, "", f"{d}({w}) 구독 {it['title']} {money(price_on(it, d), it['currency'])}" + (" (무료 체험 중)" if free else "") + f"  [{it['id']}]"))
+    seen = set()
+    for it in data["items"]:  # 멤버십은 낸 날에 한 번만 센다
+        ps = it.get("pass")
+        if it["kind"] == "meet" and ps and ps["from"][:7] == f"{year}-{month:02d}" and (it["title"], *ps.values()) not in seen:
+            seen.add((it["title"], *ps.values()))
+            total["KRW"] += ps["amount"]
+            rows.append((ps["from"], "", f"{ps['from']} 멤버십 {it['title']} {money(ps['amount'], 'KRW')} ({ps['until']}까지)  [{it['id']}]"))
     pay = money(total["KRW"], "KRW")
     if total["USD"]:
         rate = data.get("usdKrw")
@@ -343,6 +361,30 @@ def cut_text(data, today):
     save_ = " + ".join(money(v, c) for c, v in total.items() if v)
     head = f"끊으면 1년에 {save_} 아낍니다." if save_ else "두 달 내리 안 쓴 구독은 없습니다. 썼는지는 달력 화면에서 한 번 눌러 답합니다."
     return "\n".join([head] + [r[1] for r in sorted(rows)])
+
+
+def year_text(data, year, today):
+    """한 해 돌아보기. 다녀왔다고 적은 것만 센다. 화면의 yearBook과 같은 셈이다."""
+    now, count, lines = today.isoformat(), {}, []
+    for it in data["items"]:
+        if it["kind"] != "meet":
+            continue
+        for real, orig in happened(it, today):
+            if real[:4] != str(year) or real > now:
+                continue
+            line = (it.get("got") or {}).get(orig)
+            if (it.get("went") or {}).get(orig) is not True and orig not in (it.get("came") or {}) and not line:
+                continue
+            count[it["title"]] = count.get(it["title"], 0) + 1
+            if line:
+                lines.append((real, it["title"], line))
+    out = [f"{year}년에 모임 {sum(count.values())}번 나갔습니다."] if count else [f"{year}년에 다녀왔다고 적은 모임이 없습니다. 달력 화면에서 지난 모임을 열어 '다녀왔어요'를 누르면 셉니다."]
+    out += [f"  {t} {n}번" for t, n in sorted(count.items(), key=lambda x: (-x[1], x[0]))]
+    if lines:
+        out += ["남긴 한 줄"] + [f"  {d} {t}: {x}" for d, t, x in sorted(lines, reverse=True)]
+    if data.get("wish"):
+        out += ["해 보고 싶은 것"] + [f"  {w}" for w in data["wish"]]
+    return "\n".join(out)
 
 
 def esc(t):
@@ -527,7 +569,7 @@ def merge(data, new):
 
 def main(argv, stdin=sys.stdin):
     opt, rest, i = {"--data": "한장달력.json"}, [], 0
-    names_ = ("--json", "--data", "--out", "--rate", "--달", "--month", "--오늘", "--today")
+    names_ = ("--json", "--data", "--out", "--rate", "--달", "--month", "--오늘", "--today", "--해", "--year")
     while i < len(argv):
         if argv[i] in names_:
             if i + 1 >= len(argv):
@@ -555,6 +597,8 @@ def main(argv, stdin=sys.stdin):
                 data["usdKrw"] = number(raw["usdKrw"], "usdKrw")
             if isinstance(raw.get("people"), dict):
                 data["people"] = {**(data.get("people") or {}), **raw["people"]}
+            if isinstance(raw.get("wish"), list):
+                data["wish"] = list(dict.fromkeys([*(data.get("wish") or []), *(str(w).strip()[:80] for w in raw["wish"] if str(w).strip())]))[-30:]
             raw = raw["items"]
         raw = raw if isinstance(raw, list) else [raw]
         olds = {x["id"]: x for x in data["items"]}
@@ -585,6 +629,11 @@ def main(argv, stdin=sys.stdin):
         print(json.dumps(evs, ensure_ascii=False, indent=1))
     elif cmd == "people":
         print(people_text(data, today))
+    elif cmd == "year":
+        y = opt.get("--해") or opt.get("--year") or str(today.year)
+        if not re.fullmatch(r"\d{4}", y):
+            raise Bad("해는 2026처럼 적어 주세요.")
+        print(year_text(data, int(y), today))
     elif cmd == "cut":
         print(cut_text(data, today))
     elif cmd in ("html", "ics"):

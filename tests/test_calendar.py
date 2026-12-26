@@ -140,5 +140,26 @@ class Files(unittest.TestCase):
             self.assertEqual(f.read_text(), '{"hello":1}')
 
 
+
+class Year(unittest.TestCase):
+    def test_pass_got_year(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = str(pathlib.Path(t) / "d.json")
+            it = {"id": "a", "kind": "meet", "title": "독서모임", "date": "2026-09-12", "repeat": "monthlyNth", "pass": {"amount": 240000, "from": "2026-09-01", "until": "2027-01-09"},
+                  "went": {"2026-09-12": True, "2026-12-12": False}, "got": {"2026-11-14": "느리게 읽기"}}
+            for args in (["add", "--json", json.dumps({"items": [it], "wish": ["클라이밍 배우기"]}, ensure_ascii=False)],):
+                self.assertEqual(cal.main(["--data", f, *args]), 0)
+            out = cal.year_text(cal.load(pathlib.Path(f)), 2026, dt.date(2026, 12, 26))
+            self.assertIn("모임 2번", out)
+            self.assertIn("느리게 읽기", out)
+            self.assertIn("클라이밍 배우기", out)
+            self.assertIn("240,000원", cal.listing(cal.load(pathlib.Path(f)), 2026, 9))
+            self.assertNotIn("멤버십", cal.listing(cal.load(pathlib.Path(f)), 2026, 10))
+
+    def test_bad_pass(self):
+        with self.assertRaises(cal.Bad):
+            cal.tidy({"kind": "meet", "title": "가", "date": "2026-12-26", "pass": {"amount": 1, "from": "2026-12-26", "until": "2026-12-01"}})
+
+
 if __name__ == "__main__":
     unittest.main()

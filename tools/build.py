@@ -54,6 +54,7 @@ def page(pwa):
         if name == "style.css":  # 중괄호와 세미콜론 옆 빈칸은 없어도 같은 모양이다
             body = re.sub(r"[ \t]*([{};])[ \t]+", r"\1", body)
             body = re.sub(r"[ \t]+\{", "{", body)
+            body = body.replace(";}", "}")  # 마지막 세미콜론은 없어도 된다
             body = re.sub(r"(\"[^\"\n]*\"|'[^'\n]*')|([:,])[ \t]+", lambda m: m.group(1) or m.group(2), body)  # 따옴표 안은 그대로 둔다
         if name.endswith(".js"):  # 줄 끝 설명도 뺀다. 따옴표가 있으면 글자열일 수 있어, 한글 설명일 때만 뺀다
             body = re.sub(r"(?<=[;{},)]) // [^\n'\"`]*$", "", body, flags=re.M)

@@ -101,24 +101,9 @@
   ];
   function brandOf(it) { if (it.kind !== 'sub') return null; for (var i = 0; i < BRAND.length; i++) if (BRAND[i][0].test(it.title || '')) return BRAND[i]; return null; }
   var GCAL = 'M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z';
-/* 손그림 스티커. 모두 이 달력을 위해 직접 그린 것 */
-  var DOODLE = {
-    book: '<path fill="#8FC5FF" d="M7 11c6-3 12-2 17 2 5-4 11-5 17-2l1 25c-6-2-12-2-18 2-6-4-12-4-18-2z"/><path fill="none" d="M24 13.500l.300 24M12 18c3-.800 5-.500 7.5.800M12 24.500c3-.800 5-.500 7.5.800M29 19c2.5-1.3 4.5-1.5 7-.900M29 25.500c2.5-1.3 4.5-1.5 7-.900"/>',
-    run: '<path fill="#FF8A5B" d="M7 17c3 3 7 2 9-2l3-1c3 6 8 9 15 10 6 1 8 4 7 9-10 2-23 2-34 0-2-5-2-11 0-16z"/><path fill="#fff" d="M7 33c11 2 24 2 34 0 0 3-1 4-3 4.5-9 1.2-20 1.2-28.5 0C7.5 37 7 35.5 7 33z"/><path fill="none" d="M20.5 20.500l4-2.500M24.5 23.500l4-2.500M2 13l4 .500M1.5 20h3"/>',
-    study: '<path fill="#FFD95A" d="M10 33L31 10c2-2 7 2.5 5 5L15.5 38.5 8 40z"/><path fill="#FF9EB5" d="M31 10c2-2 7 2.5 5 5l-2.7 3-5.2-4.900z"/><path fill="none" d="M10 33l5.5 5.500M38 28l3 1.500M36 33.500l2.5 3M14 9l-2-3M8.5 13L5 12"/>',
-    meal: '<path fill="#fff" d="M6 23h36c0 9-5 15-11 16.500H17C11 38 6 32 6 23z"/><path fill="#FFC94D" d="M9 23c1-6 6-8 9-5 2-5 10-5 12 0 4-3 8 0 9 5z"/><path fill="none" d="M27 16L38 5M31 17L43 8M15 11c-2-2 2-3 0-6M21 10c-2-2 2-3 0-6"/><circle cx="19" cy="30" r=".900" fill="#1b1b1b"/><circle cx="29" cy="30" r=".900" fill="#1b1b1b"/><path fill="none" d="M22 32c1.3 1.5 3 1.5 4 0"/>',
-    talk: '<path fill="#C9A6FF" d="M8 10c9-4 23-4 32 0 3 7 3 14 0 20-5 2-10 3-16 3l-8 8 .500-8.500C13 32 10 31 8 30c-3-6-3-13 0-20z"/><path fill="none" d="M17 18v2.500M30 18v2.500M20 25c2.5 2.5 5.5 2.5 8 0"/>',
-    etc: '<path fill="#FFE98A" d="M24 6l5 11 12.5 1-9.5 8.5 3 12.500L24 32.5 13 39l3-12.500L6.5 18 19 17z"/><path fill="none" d="M20 22v2M28 22v2M22 27.500c1 1.5 3 1.5 4 0"/>',
-    coffee: '<path fill="#fff" d="M8 17h25c1 12-3 21-7 22H15C11 38 7 29 8 17z"/><path fill="#fff" d="M33 20c9-2 10 10-2 11"/><path fill="#B97A4B" d="M8 17c4 3.5 21 3.5 25 0-4-2.5-21-2.5-25 0z"/><path fill="none" d="M16 11c-2-2 2-3 0-6M24 11c-2-2 2-3 0-6"/>',
-    play: '<path fill="#fff" d="M7 20h34c1 6 1 13 0 19-11 1.5-23 1.5-34 0-1-6-1-13 0-19z"/><path fill="#1b1b1b" d="M6 12.500L38 5l2 7.500L8 20z"/><path stroke="#fff" fill="none" d="M15 11l3 5.500M24 9l3 5.500M32 7l3 5.5"/><path fill="#FF6B6B" d="M20 25.500l9 4.5-9 5z"/>',
-    clinic: '<path fill="#fff" d="M9 9c10-2 20-2 30 0 2 10 2 20 0 30-10 2-20 2-30 0-2-10-2-20 0-30z"/><path fill="#FF6B6B" d="M20.5 15h7v6h6v7h-6v6h-7v-6h-6v-7h6z"/>',
-    cake: '<path fill="#FFB3C7" d="M7 24c10-3 24-3 34 0v15c-11 2-23 2-34 0z"/><path fill="#fff" d="M7 24c10-3 24-3 34 0v4c-3 4-6 4-8.5 0-2.5 4-6 4-8.5 0-2.5 4-6 4-8.5 0-2.5 4-6 4-8.5 0z"/><path fill="#8FC5FF" d="M22 12h4v9.500h-4z"/><path fill="#FF8A3D" d="M24 3c4 4 3 7 0 7s-4-3 0-7z"/>',
-    note: '<path fill="none" d="M18 35V11l20-4v23"/><path fill="none" d="M18 17l20-4"/><ellipse cx="13" cy="35.5" rx="5.5" ry="4.5" fill="#8CE0A4"/><ellipse cx="33" cy="31" rx="5.5" ry="4.5" fill="#8CE0A4"/>',
-    coin: '<path fill="#FFD95A" d="M24 6c11-1 18 7 18 18S34 42 24 42 6 35 6 24 13 7 24 6z"/><path fill="none" d="M18 19v3M30 19v3M18 28c3.5 4 8.5 4 12 0"/><path fill="none" stroke="#E5A90D" d="M12 24c0-6 3-10 7-12"/>',
-    spark: '<path fill="none" d="M24 6c1 11 5 16 16 18-11 2-15 7-16 18-1-11-5-16-16-18 11-2 15-7 16-18z"/>',
-    burst: '<path fill="none" stroke="#19D36B" stroke-width="3.2" d="M10 8l5 7M24 4v9M38 8l-5 7"/>'
-  };
-  function doodle(n, cls) { var s = h('span', { class: 'dd' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 48 48" stroke="#1b1b1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (DOODLE[n] || DOODLE.etc) + '</svg>'; return s; }
+  /* 모임 색은 흰 글자가 읽히게 짙은 쪽으로 고른다 */
+  var DEEP = { book: '#1F7A4D', run: '#D2440C', study: '#2B4CD0', meal: '#CC2F45', talk: '#7440CF', etc: '#1C1C1E', coffee: '#8A5228', play: '#1C1C1E', clinic: '#0B7A75', cake: '#C2357F', note: '#0F6FB8' };
+  function deepOf(it) { return DEEP[glyph(it)] || DEEP[it.type] || DEEP.etc; }
   function two(n) { n = String(n || '').replace(/\(.*$/, '').trim(); return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n.slice(0, 2) || '·'; }
   function withName(a) { var w = a.slice(0, 2).join(', '), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? '이랑' : '랑'); }
   /* '저녁'뿐인 이름은 '하린이랑 저녁'으로 보여 준다 */
@@ -139,7 +124,7 @@
       return b;
     }
     if (it.kind === 'sub') b = h('span', { class: 'bd sub' + (kind === 'trial' ? ' trial' : '') }, glyph(it) === 'card' && text0(it.title) ? h('span', { class: 'ini', text: text0(it.title).charAt(0).toUpperCase() }) : icon(glyph(it), 2.1));
-    else return doodle(glyph(it), 'bd meet');
+    else { b = h('span', { class: 'bd meet', 'aria-hidden': 'true' }, icon(glyph(it), 2.2)); b.style.setProperty('--c', deepOf(it)); return b; }
     b.style.setProperty('--c', colorOf(it));
     return b;
   }
@@ -154,6 +139,7 @@
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { if (e && /quota/i.test(e.name || '')) S.saveFail = true; else S.mem = true; return false; } }
   function exportDoc() { var d = C.clone(S.doc); d.v = 1; d.rev = String(Date.now()); return d; }
   function isEx(x) { return String(x.id).indexOf('ex-') === 0; }
+  function addWish(doc, more) { (more || []).forEach(function (w) { doc.wish = doc.wish || []; if (doc.wish.indexOf(w) < 0) doc.wish.push(w); }); }
   function mineDoc() { var d = exportDoc(); dropExample(d); return d; } // 예시를 뺀 내 것
   function save() {
     var ok = lsSet(KEY, JSON.stringify(S.doc));
@@ -192,6 +178,7 @@
         else if (r.doc.rev && seen.indexOf(r.doc.rev) < 0) { // 새로 만든 달력 파일: 기기에만 있는 것은 지키고 합친다
           C.mergeItems(S.doc, r.doc.items); S.bad += r.bad;
           if (r.doc.usdKrw) S.doc.usdKrw = r.doc.usdKrw;
+          addWish(S.doc, r.doc.wish);
           Object.keys(r.doc.people).forEach(function (n) { if (!S.doc.people[n]) S.doc.people[n] = r.doc.people[n]; });
         }
         if (r.doc.rev && seen.indexOf(r.doc.rev) < 0) { seen.push(r.doc.rev); S.prefs.seeds = seen.slice(-20); }
@@ -201,7 +188,7 @@
     if (!S.prefs.hide) S.prefs.hide = {};
   }
   /* 바꾸는 일은 모두 여기를 지난다. 되돌릴 수 있게 앞 모습을 들고 있는다. */
-  var OWN_KEYS = ['title', 'type', 'date', 'time', 'end', 'place', 'repeat', 'prep', 'prepDue', 'fee', 'amount', 'currency', 'trialEnds', 'memo', 'host', 'color', 'with'];
+  var OWN_KEYS = ['title', 'type', 'date', 'time', 'end', 'place', 'repeat', 'prep', 'prepDue', 'fee', 'pass', 'amount', 'currency', 'trialEnds', 'memo', 'host', 'color', 'with'];
   function settleExample(before, fresh) { // 내 것을 새로 넣으면 예시를 치우고, 예시를 고치면 그것만 내 것으로 삼는다
     if (fresh && S.doc.items.some(function (x) { return !isEx(x); })) { dropExample(S.doc); return ' 예시는 치웠어요.'; }
     var old = {}; before.items.forEach(function (x) { old[x.id] = x; });
@@ -231,9 +218,10 @@
     var ok = {}; ok[pm] = true;
     var bookStart = C.nthOf(+ppm.slice(0, 4), +ppm.slice(5), 6, 2) || d(-60), went = {};
     C.occ(C.tidy({ kind: 'meet', title: 'x', date: bookStart, repeat: 'monthlyNth' }), bookStart, d(-1)).forEach(function (o) { went[o.date] = true; });
+    var bookGot = {}, bd = Object.keys(went).sort(); if (bd.length) bookGot[bd[bd.length - 1]] = '같은 책을 읽고도 다들 다른 문장에 줄을 그었다';
     return [
-      { id: 'ex-book', kind: 'meet', type: 'book', title: '트레바리 독서모임', date: bookStart, time: '15:00', end: '18:40', place: '강남 아지트', repeat: 'monthlyNth', prep: '책 읽고 독후감 쓰기', went: went },
-      { id: 'ex-run', kind: 'meet', type: 'run', title: '러닝크루', date: d(-((C.dow(now) + 4) % 7) - 28), time: '20:00', place: '여의나루역 2번 출구', repeat: 'biweekly', went: (function () { var o = {}, s = -((C.dow(now) + 4) % 7) - 28; for (; s < 0; s += 14) o[d(s)] = true; return o; })() },
+      { id: 'ex-book', kind: 'meet', type: 'book', title: '트레바리 독서모임', date: bookStart, time: '15:00', end: '18:40', place: '강남 아지트', repeat: 'monthlyNth', prep: '책 읽고 독후감 쓰기', went: went, pass: { amount: 240000, from: bookStart, until: C.addDays(bookStart, 115) }, got: bookGot },
+      { id: 'ex-run', kind: 'meet', type: 'run', title: '러닝크루', date: d(-((C.dow(now) + 4) % 7) - 28), time: '20:00', place: '여의나루역 2번 출구', repeat: 'biweekly', went: (function () { var o = {}, s = -((C.dow(now) + 4) % 7) - 28; for (; s < 0; s += 14) o[d(s)] = true; return o; })(), got: (function () { var o = {}; o[d(-((C.dow(now) + 4) % 7) - 28)] = '처음으로 5km를 안 쉬고 뛰었다'; return o; })() },
       { id: 'ex-film', kind: 'meet', type: 'etc', title: '영화 모임', date: d(4), time: '19:30', place: '연남동', repeat: 'none', prep: '이번 달 영화 보고 오기', fee: 10000 },
       { id: 'ex-eng', kind: 'meet', type: 'study', title: '영어 스터디', date: d(-((C.dow(now) + 1) % 7) - 21), time: '10:00', place: '온라인', repeat: 'biweekly' },
       { id: 'ex-video', kind: 'sub', title: '넷플릭스', amount: 17000, currency: 'KRW', date: monthAgo(d(2), 3), repeat: 'monthly', used: used },
@@ -274,7 +262,6 @@
       clear(el); heroPrev = '';
       el.appendChild(h('div', { class: 'hero-say' }, h('span', { text: '구독료 나가는 날' }), h('span', { text: '모임 가는 날' })));
       el.appendChild(h('div', { class: 'hero-cap', text: '모임 공지나 결제 문자를 붙여 넣으면 한 장에 모여요.' }));
-      ['book d1', 'spark d2', 'spark d3', 'coin d4'].forEach(function (x) { x = x.split(' '); el.appendChild(doodle(x[0], 'deco ' + x[1])); });
       el.setAttribute('aria-label', '구독료 나가는 날, 모임 가는 날. 누르면 모임이나 구독을 넣습니다.');
       return;
     }
@@ -295,8 +282,8 @@
     if (parts.unit) num.appendChild(h('span', { class: 'u', text: parts.unit }));
     if (parts.plus) num.appendChild(h('span', { class: 'plus', text: parts.plus }));
     heroPrev = text;
-    el.appendChild(num); if (S.doc.example) el.appendChild(h('span', { class: 'ex-tag', text: '예시' })); el.appendChild(doodle('coin', 'deco d1')); el.appendChild(doodle('spark', 'deco d2')); el.appendChild(doodle('spark', 'deco d3')); el.appendChild(doodle('etc', 'deco d4'));
-    var capT = mode === 'money' ? d.capMoney + (d.meets && !d.past ? '\u00a0· 모임 ' + d.meets + '번' : '') : d.capMeet, cap = h('div', { class: 'hero-cap' + (animate && capT !== capPrev ? ' turn' : '') }, h('span', { text: capT }), icon('swap'));
+    el.appendChild(num);
+    var capT = mode === 'money' ? d.capMoney + (d.meets && !d.past ? '\u00a0· 모임 ' + d.meets + '번' : '') : d.capMeet, ex0 = S.doc.example ? '예시\u00a0· ' : '', cap = h('div', { class: 'hero-cap' + (animate && capT !== capPrev ? ' turn' : '') }, h('span', { text: ex0 + capT }), icon('swap'));
     capPrev = capT;
     el.appendChild(cap);
     var line = d.past ? recapLine(S.view) : mode === 'money' && d.rate ? '1달러 ' + Math.round(d.rate).toLocaleString('en-US') + '원으로 셈했어요' : mode === 'money' && d.fee ? '회비 ' + C.won(d.fee) + ' 포함' : '';
@@ -402,16 +389,21 @@
   function shownThings() { // 오늘·내일 모임은 바로 아래 '다가오는 일' 맨 위에 있으니 여기서는 뺀다
     return thingsNow().filter(function (t) { return t.kind !== 'person' && !/^(today|tom):/.test(t.key); });
   }
+  /* 빈 달력에서 바로 고르는 스티커. 누르면 이름이 적힌 채로 넣기 창이 열린다 */
+  var STARTERS = '넷플릭스 유튜브 스포티파이 클로드 독서모임/book 러닝크루/run 스터디/study 영화 모임/etc'.split(' ').map(function (s) { s = s.split('/'); return { kind: s[1] ? 'meet' : 'sub', title: s[0].replace(' ', ' '), type: s[1] }; });
   function renderSlip() {
     var box = clear($('slip-box')), list = shownThings();
     if (wideQ.matches && S.doc.items.length) box = h('div'); // 넓은 화면에서는 오른쪽 맨 위에 둔다
     thingsEl = null;
     if (!S.doc.items.length) {
-      box.appendChild(h('div', { class: 'first' }, h('button', { class: 'btn sm line', type: 'button', text: '예시로 먼저 둘러보기', onclick: loadExample })));
+      var tile = function (x) { return h('button', { class: 'pick1', type: 'button', 'aria-label': x.title + ' 넣기', onclick: function () { openAdd({ manual: true, kind: x.kind, title: x.title, type: x.type }); } }, badge(x, x.kind === 'sub' ? 'pay' : 'meet'), h('span', { text: x.title })); };
+      box.appendChild(h('div', { class: 'sec-h things-h' }, h('h2', { text: '뭐부터 넣을까요?' })));
+      box.appendChild(h('div', { class: 'card starter' }, STARTERS.map(tile)));
+      box.appendChild(h('div', { class: 'first' }, h('button', { class: 'st-ex', type: 'button', text: '예시로 먼저 둘러보기', onclick: loadExample })));
       return;
     }
-    if (!list.length) return;
-    box.appendChild(h('div', { class: 'tape', text: '챙길 것' }));
+    if (!list.length || S.view !== C.ym(nowDate())) return; // 다른 달을 볼 때는 그 달 일정이 먼저
+    box.appendChild(h('div', { class: 'sec-h things-h' }, h('h2', { text: '챙길 것' })));
     var card = h('div', { class: 'card things' }), n = showThings ? list.length : Math.min(2, list.length);
     list.slice(0, n).forEach(function (t) {
       var b = t.kind === 'person' ? badge(t.name, 'person') : t.kind === 'recap' ? h('span', { class: 'bd meet', style: '--c:#30A46C' }, icon('check', 2.6)) : badge(byId(t.id) || { kind: 'meet', type: 'etc', title: '' }, t.kind === 'sub' ? 'pay' : 'meet');
@@ -456,6 +448,16 @@
       h('span', { class: 'row-main' }, h('span', { class: 'row-t', text: o.kind === 'meet' ? meetName(it, C.whoAt(it, o.orig)) : it.title }), h('span', { class: 'row-s' + (warn ? ' warn' : '') }, dots(s))),
       r ? h('span', { class: 'row-r' }, r) : null);
   }
+  /* 다가오는 모임은 시각이 크게 보이는 카드 한 장으로 */
+  function logFor(o) {
+    var it = o.item, p = C.parts(o.date), who = C.whoAt(it, o.orig), name = meetName(it, who), t = o.time ? o.time.split(':') : null, n;
+    if (t) n = h('span', { class: 'log-n' }, h('small', { text: +t[0] < 12 ? '오전' : '오후' }), String(+t[0] % 12 || 12), h('i'), t[1]);
+    else n = h('span', { class: 'log-n' }, String(p[2]), h('small', { style: 'margin:0 0 0 5px', text: '일' }));
+    var b = h('button', { class: 'log num', type: 'button', 'aria-label': [shortDate(o.date), o.time ? C.korT(o.time) : '', name, o.place || ''].filter(Boolean).join(', '), onclick: function () { openMeet(it.id, o.orig); } },
+      h('span', { class: 'log-g', 'aria-hidden': 'true' }, icon(glyph(it), 2.2)), h('span', { class: 'log-d', text: shortDate(o.date) }), it.fee ? h('span', { class: 'log-f', text: feeT(it) }) : null, n, h('span', { class: 'log-t', text: name }),
+      o.place || it.notes[o.orig] ? h('span', { class: 'log-p', text: [o.place, it.notes[o.orig]].filter(Boolean).join('\u00a0· ') }) : null);
+    b.style.setProperty('--c', deepOf(it)); return b;
+  }
   function shortDate(d) { var p = C.parts(d); return p[1] + '월 ' + p[2] + '일 (' + C.DOW[C.dow(d)] + ')'; }
   function section(title, right) { var s = h('section', { class: 'sec' }); s.appendChild(h('div', { class: 'sec-h' }, h('h2', { text: title }), right || null)); return s; }
   /* 가운뎃점으로 잇는 말. 줄이 바뀌면 점이 줄 앞이나 끝에 홀로 남지 않는다 */
@@ -476,13 +478,16 @@
       var groups = [], gname = function (d) {
         if (!isCur) return '';
         var n = C.diffDays(now, d), mon = C.addDays(now, -((C.dow(now) + 6) % 7)), wk = Math.floor(C.diffDays(mon, d) / 7);
-        return n === 0 ? '오늘' : n === 1 ? '내일' : wk === 0 ? '이번 주' : wk === 1 ? '다음 주' : '그 뒤';
+        return n === 0 ? '오늘' : n === 1 ? '내일' : wk === 0 ? '이번 주' : wk === 1 ? '다음 주' : '다음 주 이후';
       };
       var shown = showAllUp || !isCur ? list : list.slice(0, 4);
       shown.forEach(function (o) { var g = gname(o.date); if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, rows: [] }); groups[groups.length - 1].rows.push(o); });
       groups.forEach(function (g) {
         if (g.name) sec.appendChild(h('div', { class: 'grp', text: g.name }));
-        var c2 = h('div', { class: 'card' }); g.rows.forEach(function (o) { c2.appendChild(rowFor(o, now)); }); sec.appendChild(c2);
+        var c2 = null; g.rows.forEach(function (o) {
+          if (isCur && o.kind === 'meet') { c2 = null; sec.appendChild(logFor(o)); return; }
+          if (!c2) sec.appendChild(c2 = h('div', { class: 'card' })); c2.appendChild(rowFor(o, now));
+        });
       });
       if (shown.length < list.length) sec.appendChild(h('button', { class: 'fold', type: 'button', text: '앞으로 6주 일정 ' + (list.length - shown.length) + '개 더 보기', onclick: function () { showAllUp = true; renderMore(); } }));
     }
@@ -501,7 +506,7 @@
       s.appendChild(h('button', { class: 'sec-h tog', type: 'button', 'aria-expanded': String(on), onclick: function () { openSec[key] = !on; renderMore(); } }, h('h2', { text: name }), h('span', { class: 'num' }, sum, icon(on ? 'down' : 'right'))));
       return on ? s : (box.appendChild(s), null);
     }
-    if (clubs.length && (sec = folded('ppl', '모임', clubs.length + '개'))) {
+    if (clubs.length && (sec = folded('ppl', '다가오는 모임', clubs.length + '개'))) {
       card = h('div', { class: 'card' });
       clubs.forEach(function (x) {
         card.appendChild(h('button', { class: 'row', type: 'button', onclick: function () { openMeet(x.it.id, x.next.orig); } }, badge(x.it, 'meet'),
@@ -529,10 +534,19 @@
       if (live.length) { var pm = moneyParts(perMonth), py = moneyParts({ krw: perMonth.krw * 12, usd: perMonth.usd * 12 }); card.appendChild(h('div', { class: 'sum num', text: '한 달에 ' + (pm.pre || '') + pm.main + pm.unit + (pm.plus ? ' ' + pm.plus : '') + '쯤, 1년이면 ' + (py.pre || '') + py.main + py.unit + (py.plus ? ' ' + py.plus : '') + '이에요.' })); }
       sec.appendChild(card); box.appendChild(sec);
     }
+    var yb = C.yearBook(S.doc, now.slice(0, 4), now); // 올해: 다녀온 것이 하나라도 있을 때
+    if (yb.went || (S.doc.wish || []).length) {
+      sec = section(yb.year + '년');
+      sec.appendChild(h('button', { class: 'year', type: 'button', onclick: function () { openYear(yb.year); } },
+        h('span', { class: 'year-n num' }, h('b', { text: String(yb.went) }), h('span', { text: '번 나갔고' })),
+        h('span', { class: 'year-n num' }, h('b', { text: String(yb.lines.length) }), h('span', { text: '줄 남겼어요' })),
+        yb.lines[0] ? h('span', { class: 'year-q', text: '“' + yb.lines[0].text + '”' }) : h('span', { class: 'year-q none', text: '다녀온 모임을 열면 한 줄을 남길 수 있어요' }),
+        h('span', { class: 'year-s' }, yb.clubs.slice(0, 5).map(function (c) { return badge(c.item, 'meet'); }))));
+      box.appendChild(sec);
+    }
     // 밖으로 이어지는 길
-    box.appendChild(h('section', { class: 'sec link-sec' }, h('div', { class: 'sec-h' }, h('h2', { text: '이어 쓰기' })), h('div', { class: 'card' },
-      linkRow(brandTile('#fff', '#4285F4', GCAL), '구글 캘린더로 보내기', '모임과 결제일을 옮겨 넣어요', function () { openGoogle(); }),
-      linkRow(badge({ kind: 'sub', title: 'claude' }, 'pay'), 'Claude에게 맡기기', '말로 넣고, 고치고, 물어보기', openClaude))));
+    box.appendChild(h('section', { class: 'sec link-sec' }, h('div', { class: 'sec-h' }, h('h2', { text: '다른 곳으로 보내기' })), h('div', { class: 'card' },
+      linkRow(brandTile('#fff', '#4285F4', GCAL), '구글 캘린더로 보내기', '모임과 결제일을 옮겨 넣어요', function () { openGoogle(); }))));
     box.appendChild(h('div', { class: 'foot', text: '적은 내용은 내 기기에만 남아요.' }));
   }
 
@@ -605,7 +619,7 @@
       for (k2 = from; k2 <= to; k2 += step) { t = (pts[k2].d - d0) / (d1 - d0); t = Math.max(last < 0 ? 0 : last, Math.min(1, t)); gr.addColorStop(t, color(pts[k2])); last = t; if (k2 !== to && k2 + step > to) k2 = to - step; }
       return gr;
     }
-    function tint(s) { return [254 - 200 * s, 252 - 225 * s, 248 - 255 * s].map(Math.round).join(','); } // 어두운 쪽도 회색이 아니라 종이색으로 짙어진다
+    function tint(s) { return [254 - 190 * s, 254 - 192 * s, 254 - 194 * s].map(Math.round).join(','); } // 흰 종이라 그늘도 맑은 회색
     function set(p) {
       p = Math.max(0, Math.min(1, p));
       var P1 = 0.68, e = Math.min(1, p / P1), q = p <= P1 ? 0 : (p - P1) / (1 - P1);
@@ -680,7 +694,7 @@
         // 가파르게 선 곳은 글자가 눌려 검은 찌꺼기처럼 보이므로 종이 색으로 덮는다
         g.fillStyle = grad(pts, f0, f1, function (t2) { var sn = Math.sin(thAt(t2.u) + psi), cov = Math.max(0, Math.min(1, (sn - 0.78) / 0.17)); cov = cov * cov * (3 - 2 * cov); return 'rgba(' + tint(shadeAt(t2.u)) + ',' + cov.toFixed(3) + ')'; });
         g.fill();
-        g.fillStyle = grad(pts, f0, f1, function (t2) { var sn = Math.sin(thAt(t2.u) + psi), cov = Math.max(0, Math.min(1, (sn - 0.78) / 0.17)); return 'rgba(92,70,48,' + (shadeAt(t2.u) * (1 - cov * cov * (3 - 2 * cov))).toFixed(3) + ')'; });
+        g.fillStyle = grad(pts, f0, f1, function (t2) { var sn = Math.sin(thAt(t2.u) + psi), cov = Math.max(0, Math.min(1, (sn - 0.78) / 0.17)); return 'rgba(60,60,64,' + (shadeAt(t2.u) * (1 - cov * cov * (3 - 2 * cov))).toFixed(3) + ')'; });
         g.fill();
       }
       cv.style.opacity = q > 0.86 ? ((1 - q) / 0.14).toFixed(3) : '1';
@@ -850,7 +864,7 @@
     var el = toastEl = h('div', { class: 'toast' + (undo ? '' : ' solo'), role: 'status' }, h('span', { text: msg }));
     if (undo) el.appendChild(h('button', { type: 'button', text: '되돌리기', onclick: function () { if (el.parentNode) el.parentNode.removeChild(el); undo(); } }));
     doc0.body.appendChild(el); void el.offsetWidth; el.classList.add('on');
-    toastT = setTimeout(function () { el.classList.remove('on'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250); }, undo ? 7000 : 2600);
+    toastT = setTimeout(function () { el.classList.remove('on'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250); }, undo ? 5000 : 2600);
   }
   function showText(title, text, why) { // 복사가 막힌 곳에서는 글을 보여 주고 직접 고르게 한다
     var sh = openSheet(title), ta = h('textarea', { class: 'ta', readonly: true, value: text, style: 'min-height:180px', 'aria-label': title });
@@ -868,6 +882,12 @@
     else fallback();
   }
   function copy(text, okMsg, title) { tryCopy(text, function () { toast(okMsg || '복사했어요'); }, function () { showText(title || '복사할 글', text); }); }
+  function claudeLink(cls, word, textOf, after, fail) { // 복사와 Claude 열기를 한 번에
+    return h('a', { class: cls, href: AIS.claude.url, target: '_blank', rel: 'noopener noreferrer', text: word, onclick: function (e) {
+      if (!copySync(textOf())) { e.preventDefault(); fail(); return; }
+      setTimeout(after, 0);
+    } });
+  }
   function saveFile(name, text, mime, shareFirst) {
     var done = function () { toast('파일을 저장했어요'); };
     try {
@@ -952,6 +972,20 @@
     return box;
   }
   /* 한 가지를 적는 칸들. d를 바로 고친다. */
+  function passFields(d, onChange) { // 한 번에 내고 기간 동안 다니는 돈. 셋을 다 적어야 저장된다
+    var p = d.pass || {}, v = { amount: p.amount || null, from: p.from || d.date || null, until: p.until || d.until || null };
+    var box = h('div', { class: 'f pass-f' }, h('span', { class: 'f-l', text: '멤버십 (한 시즌, 석 달처럼 한 번에 낸 돈)' })), say = h('div', { class: 'echo' });
+    function up() {
+      d.dirty = true; var ok = v.amount > 0 && v.from && v.until && v.until >= v.from;
+      d.passBad = !ok && v.amount > 0; if (ok) d.pass = { amount: v.amount, from: v.from, until: v.until }; else delete d.pass;
+      say.textContent = ok || !v.amount ? '' : v.from && v.until ? '끝나는 날이 시작하는 날보다 빨라요.' : '언제부터 언제까지인지 골라 주세요.'; onChange();
+    }
+    function inp(k, label, el, conv) { el.addEventListener('input', function () { v[k] = conv(el.value); up(); }); return field(label, el, null, 'pass-' + k); }
+    var dt = function (x) { return C.validDate(x) ? x : null; };
+    box.appendChild(inp('amount', '낸 돈', h('input', { class: 'in num', type: 'text', inputmode: 'numeric', value: v.amount ? String(v.amount) : '', placeholder: '예) 240000' }), num));
+    box.appendChild(h('div', { class: 'two' }, inp('from', '시작', h('input', { class: 'in', type: 'date', value: v.from || '' }), dt), inp('until', '끝', h('input', { class: 'in', type: 'date', value: v.until || '' }), dt)));
+    box.appendChild(say); return box;
+  }
   function buildForm(d, isNew, onChange) {
     var box = h('div');
     d.redraw = function () { var n = buildForm(d, isNew, onChange); box.parentNode.replaceChild(n, box); onChange(); };
@@ -968,15 +1002,15 @@
       var df = field('날짜', di, d, 'date'); echoDate(di, df, function (v) { return C.korD(v) + '\u00a0· ' + nb(C.dayWord(now, v)); });
       di.addEventListener('change', function () { if (d.repeat !== 'none') d.redraw(); else { var sel = box.querySelector('[data-rep]'); if (sel) fillRep(sel); } });
       var ti = bind(h('input', { class: 'in', type: 'time', value: d.time || '', step: 300 }), 'time', function (v) { return C.validTime(v) ? v : null; });
-      box.appendChild(h('div', { class: 'two' }, df, field('시간 (몰라도 돼요)', ti, d, 'time')));
+      box.appendChild(h('div', { class: 'two' }, df, field('시간 (비워도 돼요)', ti, d, 'time')));
       (Array.isArray(d.notes) ? d.notes : []).forEach(function (n) { if (n.info) box.appendChild(h('div', { class: 'note wide', text: n.t })); });
-      box.appendChild(field('장소', bind(h('input', { class: 'in', type: 'text', value: d.place || '', maxlength: 80, autocomplete: 'off' }), 'place'), d, 'place'));
-      var nf = h('div', { class: 'f' }, h('span', { class: 'f-l', text: '함께하는 사람 (몰라도 돼요)' }), namesInput(d, 'with', '이름 적고 쉼표')); nf.dataset.k = 'with';
+      box.appendChild(field('장소 (비워도 돼요)', bind(h('input', { class: 'in', type: 'text', value: d.place || '', maxlength: 80, autocomplete: 'off' }), 'place'), d, 'place'));
+      var nf = h('div', { class: 'f' }, h('span', { class: 'f-l', text: '함께하는 사람 (비워도 돼요)' }), namesInput(d, 'with', '예) 지수, 민호')); nf.dataset.k = 'with';
       box.appendChild(nf);
       var rs = h('select', { class: 'sel', 'data-rep': '1' });
       var fillRep = function (sel) { clear(sel); var opts = repeatOptions(d.date); if (!opts.some(function (o) { return o[0] === d.repeat; })) d.repeat = 'none'; opts.forEach(function (o) { sel.appendChild(h('option', { value: o[0], text: o[1] })); }); sel.value = d.repeat || 'none'; };
       fillRep(rs); rs.addEventListener('change', function () { d.repeat = rs.value; d.dirty = true; onChange(); });
-      box.appendChild(field('되풀이', rs, d, 'repeat'));
+      box.appendChild(field('반복', rs, d, 'repeat'));
       var more = h('div', { hidden: !d.open });
       var types = h('div', { class: 'types', role: 'group', 'aria-label': '종류' });
       Object.keys(TYPE_NAME).forEach(function (t) { types.appendChild(h('button', { type: 'button', 'aria-pressed': String((d.type || 'etc') === t), onclick: function () { d.type = t; types.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); this.setAttribute('aria-pressed', 'true'); } }, badge({ kind: 'meet', type: t }, 'meet'), TYPE_NAME[t])); });
@@ -984,12 +1018,13 @@
         h('div', { class: 'two' }, field('끝나는 시간', bind(h('input', { class: 'in', type: 'time', value: d.end || '', step: 300 }), 'end', function (v) { return C.validTime(v) ? v : null; }), null, 'end'),
           field('회비', bind(h('input', { class: 'in num', type: 'text', inputmode: 'numeric', value: d.fee ? String(d.fee) : '', placeholder: '예) 15000' }), 'fee', num), d, 'fee')),
         h('div', { class: 'f' }, h('span', { class: 'f-l', text: '회비 내는 때' }), h('span', { class: 'seg', role: 'group', 'aria-label': '회비 내는 때' }, [['', '갈 때마다'], ['month', '한 달에 한 번']].map(function (z) { return h('button', { type: 'button', 'aria-pressed': String((d.feeBy || '') === z[0]), text: z[1], onclick: function (e) { d.feeBy = z[0] || undefined; d.dirty = true; this.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); onChange(); } }); }))),
+        passFields(d, onChange),
         field('준비할 것', bind(h('input', { class: 'in', type: 'text', value: d.prep || '', maxlength: 120, placeholder: '예) 책 끝까지 읽기' }), 'prep'), null, 'prep'),
         h('div', { class: 'two' }, field('준비 마감', bind(h('input', { class: 'in', type: 'date', value: d.prepDue || '' }), 'prepDue', function (v) { return C.validDate(v) ? v : null; }), null, 'prepDue'),
-          field('언제까지 되풀이', bind(h('input', { class: 'in', type: 'date', value: d.until || '' }), 'until', function (v) { return C.validDate(v) ? v : null; }), d, 'until')),
+          field('언제까지 반복', bind(h('input', { class: 'in', type: 'date', value: d.until || '' }), 'until', function (v) { return C.validDate(v) ? v : null; }), d, 'until')),
         field('메모', bind(h('input', { class: 'in', type: 'text', value: d.memo || '', maxlength: 300 }), 'memo')),
         h('label', { class: 'check' }, (function () { var c = h('input', { type: 'checkbox', checked: !!d.host }); c.addEventListener('change', function () { d.host = c.checked; }); return c; })(), h('span', { text: '내가 여는 모임이에요 (누가 왔는지 남길 수 있어요)' }))]);
-      var mb = h('button', { class: 'morebtn', type: 'button', 'aria-expanded': String(!!d.open), hidden: !!d.open, onclick: function () { d.open = true; more.hidden = false; mb.hidden = true; } }, '회비, 준비할 것, 메모 더 적기', icon('down'));
+      var mb = h('button', { class: 'morebtn', type: 'button', 'aria-expanded': String(!!d.open), hidden: !!d.open, onclick: function () { d.open = true; more.hidden = false; mb.hidden = true; } }, '회비, 멤버십, 준비할 것 더 적기', icon('down'));
       add(box, [mb, more]);
     } else {
       var ai = bind(h('input', { class: 'in num', type: 'text', inputmode: 'decimal', value: d.amount === null || d.amount === undefined ? '' : String(d.amount), placeholder: d.currency === 'USD' ? '예) 20' : '예) 17000' }), 'amount', num);
@@ -1050,7 +1085,8 @@
     if (!C.validDate(d.date)) return d.kind === 'sub' ? '결제일을 넣어 주세요' : '날짜를 넣어 주세요';
     if (d.kind === 'sub' && (typeof d.amount !== 'number' || !isFinite(d.amount))) return '금액을 적어 주세요';
     if (d.kind === 'sub' && d.repeat !== 'monthly' && d.repeat !== 'yearly') return '매달 나가는지 골라 주세요';
-    if (d.kind === 'meet' && d.until && d.until < d.date) return '되풀이가 끝나는 날이 시작보다 빨라요';
+    if (d.kind === 'meet' && d.passBad) return '멤버십 기간을 채워 주세요';
+    if (d.kind === 'meet' && d.until && d.until < d.date) return '반복이 끝나는 날이 시작보다 빨라요';
     return '';
   }
   function brief(s) { return s.length > 13 ? s.slice(0, 12) + '…' : s; } // 알림 한 줄에 들어가게
@@ -1095,9 +1131,9 @@
     return a;
   }
   function toItem(d) {
-    var o = {}; Object.keys(d).forEach(function (k) { if (['ask', 'redraw', 'dirty', 'open', 'fromText', 'once', 'skip', 'on', 'dup', 'upd', 'swap', 'changed', 'was', 'check', 'mixed'].indexOf(k) < 0 && !(k === 'notes' && Array.isArray(d[k]))) o[k] = d[k]; });
+    var o = {}; Object.keys(d).forEach(function (k) { if (['ask', 'redraw', 'dirty', 'open', 'fromText', 'once', 'skip', 'on', 'dup', 'upd', 'swap', 'passBad', 'changed', 'was', 'check', 'mixed'].indexOf(k) < 0 && !(k === 'notes' && Array.isArray(d[k]))) o[k] = d[k]; });
     if (o.kind === 'meet') ['amount', 'currency', 'trialEnds', 'cancelled', 'used', 'raise'].forEach(function (k) { delete o[k]; });
-    else ['type', 'time', 'end', 'place', 'until', 'prep', 'prepDue', 'fee', 'feeBy', 'with', 'host', 'skips', 'moves', 'went', 'came', 'notes'].forEach(function (k) { delete o[k]; });
+    else ['type', 'time', 'end', 'place', 'until', 'prep', 'prepDue', 'fee', 'feeBy', 'with', 'host', 'skips', 'moves', 'went', 'came', 'notes', 'got', 'pass'].forEach(function (k) { delete o[k]; });
     if (nameless(d)) o.title = '모임';
     if (o.kind === 'meet' && !o.type) o.type = C.typeOf(o.title || '');
     return C.tidy(o);
@@ -1184,15 +1220,15 @@
         put('trialEnds', '체험', C.validDate(d.trialEnds) && md(d.trialEnds) + '까지 무료', 0, '셈한 날');
         put('', '끊는 날', C.validDate(d.cancelled) && md(d.cancelled));
       } else {
-        put('date', '날짜', has && yd(d.date), 0, rep ? '되풀이로 셈함' : '셈한 날'); put('time', '시간', d.time && spanT(d));
+        put('date', '날짜', has && yd(d.date), 0, rep ? '반복으로 셈함' : '셈한 날'); put('time', '시간', d.time && spanT(d));
         if (rep) {
           var it = toItem(Object.assign({}, d, { title: d.title || '모임' })), all = it ? C.occ(it, d.date, C.addDays(d.date, 800)) : [];
-          put('repeat', '되풀이', C.repeatText(d) + (C.validDate(d.until) ? ', ' + md(d.until) + '까지' : ''));
+          put('repeat', '반복', C.repeatText(d) + (C.validDate(d.until) ? ', ' + md(d.until) + '까지' : ''));
           if (all.length === 1) table.appendChild(h('span', { class: 'mc-miss', text: '이대로면 ' + md(all[0].date) + ' 한 번만 들어가요' }));
           if (d.skips && d.skips.length && !(Array.isArray(d.notes) && d.notes.some(function (n) { return /쉬는 날/.test(n.t); }))) put('skips', '쉬는 날', d.skips.map(md).join(', '));
         }
         Object.keys(d.moves || {}).sort().forEach(function (k) { var v = d.moves[k] || {}; put('', md(k), C.ro([C.validDate(v.date) && v.date !== k ? md(v.date) : '', v.time ? nb(C.korT(v.time)) : '', v.place].filter(Boolean).join(' ')) + ' 바꿔요'); });
-        put('place', '장소', d.place); put('with', '함께', (d.with || []).join(', ')); put('fee', '회비', d.fee && feeT(d), 'amount');
+        put('place', '장소', d.place); put('with', '함께', (d.with || []).join(', ')); put('fee', '회비', d.fee && feeT(d), 'amount'); put('', '멤버십', d.pass && C.won(d.pass.amount) + ', ' + md(d.pass.until) + '까지');
         put('prep', '준비', d.prep && d.prep + (C.validDate(d.prepDue) && !/마감|까지|\d일/.test(d.prep) ? ' (' + shortDate(d.prepDue) + '까지)' : ''), ['prep', 'prepDue']); put('', '역할', d.host && '내가 여는 모임');
       }
       if (d.notes && !Array.isArray(d.notes)) Object.keys(d.notes).sort().forEach(function (k) { put('', '메모', d.notes[k] && (C.validDate(k) ? md(k) + ' ' : '') + d.notes[k]); });
@@ -1211,7 +1247,7 @@
       if (diff.length && (d.swap || !d.on)) say(diff.join(', '), 'mc-s');
       if (d.upd && d.on) say('이미 있는 것을 이 내용으로 바꿔요');
       if (d.on) {
-        if (q && q.title && d.title && text0(q.title.t) !== text0(d.title)) say('글에는 ‘' + q.title.t + '’', 'mc-s soft');
+        if (q && q.title && d.title && d.title.replace(/[^가-힣A-Za-z0-9]/g, '').indexOf(q.title.t.replace(/[^가-힣A-Za-z0-9]/g, '')) < 0) say('글에는 ‘' + q.title.t + '’', 'mc-s soft');
         N.filter(function (n) { return !n.done && (n.info || !d.dirty && inAsk.indexOf(n.f) < 0); }).slice(0, 2).forEach(function (n) { say(n.t, n.info ? 'mc-s soft' : 'mc-miss'); });
         var must = b.must.filter(function (w) { return !inAsk.some(function (f) { return { title: '이름', date: sub ? '결제일' : '날짜', time: '시간', amount: '금액', repeat: '결제 주기', trialEnds: '체험 끝나는 날' }[f] === w; }); });
         if (!one && must.length) say(emptyWord(must));
@@ -1224,6 +1260,8 @@
         });
         if (wk.length) asks.appendChild(h('div', { class: 'mc-ck' }, h('span', { text: (d.mixed ? '한 줄에 일정이 여럿이라 섞였을 수 있어요. ' : '') + wk.join(', ') + (C.hasBatchim(wk[wk.length - 1].slice(-1)) ? '이' : '가') + ' 맞나요?' }), h('button', { type: 'button', text: '맞아요', onclick: function () { d.check = []; again(); } })));
       }
+      var nx = d.on && d.addDay && N.filter(function (n) { return n.also && !n.done; })[0]; // 못 넣은 다른 날을 그 자리에서 하나 더 만든다
+      if (nx) asks.appendChild(h('button', { class: 'btn sm light add-day', type: 'button', text: md(nx.also) + '에도 넣기', onclick: function () { nx.done = true; d.addDay(nx.also); } }));
       add(main, [badge(sub ? d : Object.assign({ type: 'etc' }, d), sub ? 'pay' : 'meet', d.with), txt]);
       main.disabled = !d.on; edit.hidden = !d.on && !diff.length;
       main.setAttribute('aria-expanded', String(opened)); edit.setAttribute('aria-expanded', String(opened));
@@ -1277,13 +1315,13 @@
   function waiting() { try { var w = JSON.parse(localStorage.getItem(ASKING) || 'null'); if (w && Date.now() - w.at < 864e5) return w.text; if (w) localStorage.removeItem(ASKING); } catch (e) {} return ''; }
   function openAdd(preset, mode) {
     preset = preset || {};
-    var keep = !preset.text && held && held.mode === (mode || '') ? held : null;
-    var sh = openSheet(mode === 'import' ? '불러오기' : '넣기', { from: preset.from, focus: keep ? null : preset.manual ? '.in' : '.ta', onClose: function () {
+    var keep = !preset.text && !preset.title && held && held.mode === (mode || '') ? held : null;
+    var sh = openSheet(mode === 'import' ? '불러오기' : preset.answer ? 'Claude의 답 넣기' : '넣기', { from: preset.from, focus: keep || preset.title ? null : preset.manual ? '.in' : '.ta', onClose: function () {
       if (preset.text) return;
       var typed = state.manual && state.drafts.some(function (d) { return d.dirty || d.title; });
       if (ta.value.trim() || typed) { clearTimeout(timer); if (ta.value.length !== lastLen) { lastLen = ta.value.length; again(); } held = { mode: mode || '', text: ta.value, state: state, folded: ta.hidden && !state.ask }; } else held = null;
     } });
-    var ta = h('textarea', { class: 'ta', 'aria-label': '공지나 문자 붙여 넣는 곳', placeholder: mode === 'import' ? '저장해 둔 파일 내용이나 Claude의 답을 붙여 넣으세요' : '단톡방 공지나 결제 문자를 그대로 붙여 넣으세요\n\n예) 독서모임 1월 9일 오후 3시, 동네 책방 2층', autocapitalize: 'off', spellcheck: 'false' });
+    var ta = h('textarea', { class: 'ta', 'aria-label': '공지나 문자 붙여 넣는 곳', placeholder: mode === 'import' ? '저장해 둔 파일 내용이나 Claude의 답을 붙여 넣으세요' : preset.answer ? 'Claude의 답을 통째로 붙여 넣으세요' : '단톡방 공지나 결제 문자를 그대로 붙여 넣으세요\n\n예) 독서모임 1월 9일 오후 3시, 동네 책방 2층', autocapitalize: 'off', spellcheck: 'false' });
     var out = h('div', { class: 'read' }), state = { drafts: [], json: null, replace: false, editing: -1, manual: !!preset.manual }, timer = 0, tools = null, lastLen = 0;
     var fold = h('button', { class: 'pasted', type: 'button', hidden: true, 'aria-label': '붙인 글 보기', onclick: function () { showText0(true); ta.focus({ preventScroll: true }); } });
     var dupBox = h('div', { class: 'note dup', role: 'status', hidden: true });
@@ -1314,10 +1352,7 @@
       if (copyNow) tryCopy(text, function () { state.copied = true; if (state.ask) draw(); }, function () { state.copied = false; if (state.ask) draw(); }); else draw();
     }
     function goClaude(cls, word) { // 복사와 Claude 열기를 한 번에. 글은 주소에 싣지 않는다
-      return h('a', { class: cls, href: 'https://claude.ai/new', target: '_blank', rel: 'noopener noreferrer', text: word, onclick: function (e) {
-        if (!copySync(C.askText(GUIDE, original(), nowDate()))) { e.preventDefault(); askClaude(true); return; }
-        setTimeout(function () { askClaude(false); state.copied = true; draw(); }, 0);
-      } });
+      return claudeLink(cls, word, function () { return C.askText(GUIDE, original(), nowDate()); }, function () { askClaude(false); state.copied = true; draw(); }, function () { askClaude(true); });
     }
     function leaveAsk() { state.ask = false; sh.foot.hidden = false; setWait(''); }
     function askPanel() {
@@ -1420,7 +1455,7 @@
     }
     var go = h('button', { class: 'btn', type: 'button', text: '달력에 넣기', disabled: true }), why = h('div', { class: 'hint', style: 'text-align:center;margin:0 0 8px', hidden: true });
     var more = h('button', { class: 'also', type: 'button', text: '하나 더 넣기', hidden: true, onclick: function () { put(false); } });
-    function blankDraft(kind) { return { kind: kind || 'meet', title: '', type: 'etc', date: preset.date || null, time: null, place: '', repeat: kind === 'sub' ? 'monthly' : 'none', with: (preset.with || []).slice(), currency: 'KRW', ask: [], notes: [] }; }
+    function blankDraft(kind) { return { kind: kind || 'meet', title: kind && preset.title || '', type: kind && preset.type || 'etc', date: preset.date || null, time: null, place: '', repeat: kind === 'sub' ? 'monthly' : 'none', with: (preset.with || []).slice(), currency: 'KRW', ask: [], notes: [] }; }
     function read(from) { // from: Claude의 답을 읽을 때 견주어 볼 처음 글
       var text = ta.value; state.from = from || null;
       state.json = text.trim() ? findJson(text) : null; state.editing = -1;
@@ -1438,6 +1473,7 @@
       var r = text.trim() ? C.parseAll(text, S.fakeNow || undefined) : { items: [], skip: 'empty' };
       state.skip = r.skip; state.left = r.left || []; state.onlyOne = !!r.onlyOne; state.maybe = r.maybe || null;
       state.drafts = r.items.map(function (it) { it.fromText = true; it.on = true; it.open = !!(it.end || it.fee || it.prep || it.prepDue || it.trialEnds); if (preset.date && !it.date && !(it.ask || []).some(function (a) { return a.f === 'date' && a.opts && a.opts.length; })) { it.date = preset.date; it.ask = (it.ask || []).filter(function (a) { return a.f !== 'date'; }); } if (preset.with && preset.with.length && it.kind === 'meet') it.with = C.cleanNames((it.with || []).concat(preset.with)); if (it.kind === 'sub' && it.repeat === null) it.repeat = undefined; return it; });
+      state.drafts.forEach(function (d) { d.addDay = function (day) { var e = Object.assign({}, d, { date: day, place: '', ask: [], notes: [{ f: 'place', t: '이름과 시간은 앞의 것과 같게 넣었어요. 장소를 확인해 주세요' }], check: [], dup: false, on: true, addDay: null }); state.drafts.splice(state.drafts.indexOf(d) + 1, 0, e); draw(); }; });
       var d0 = r.items.length === 1 ? r.items[0] : null, w0 = d0 && already(d0), was = state.hard;
       state.hard = C.hard(text, r, nowDate(), !!w0 && !(d0.ask || []).length && changesOf(w0, d0).length === 1); if (!state.hard || !was) state.peek = false; // 이미 있는 일정에서 한 칸만 바뀐 것이 분명하면 바로 보여 준다
       if (state.drafts.length > 1) state.drafts.forEach(function (d) { d.dup = !!already(d); d.on = !d.dup; }); // 이미 있는 것은 빼 두고 묻는다
@@ -1459,19 +1495,20 @@
       if (dup) { var diff = changesOf(dup, list[0]), one = onceOf(dup, list[0]); dupBox.appendChild(h('span', { text: '“' + dup.title + '”' + (dup.kind === 'sub' ? ' 구독이' : ', ' + shortDate((one || dup).repeat !== 'none' && !one ? list[0].date : (one || dup).date) + ' 일정이') + ' 이미 있어요.' + (diff.length ? ' ' + diff.join(', ') : ' 적힌 내용도 같아요.') + (one && diff.length ? ' (이날만 바꿔요)' : '') })); if (!bad) go.textContent = '이 내용으로 바꾸기'; state.same = !diff.length && !list[0].dirty; } else state.same = false;
       var q = all === 1 && n ? openAsks(list[0]) : [];
       if (q.length) { // 위에 물어본 것이 남아 있으면 무엇을 답하면 되는지 그대로 말한다
-        var pk = [], wr = [], eul = function (l) { z = l[l.length - 1]; return l.join(', ') + (C.hasBatchim(z.charAt(z.length - 1)) ? '을' : '를'); }, w = q.map(function (a) { var nm = { date: list[0].kind === 'sub' ? '결제일' : '날짜', time: '시간', place: '장소', title: '이름', trialEnds: '체험 끝나는 날', amount: '금액', repeat: a.meet ? '되풀이' : '결제 주기', until: '끝나는 날' }[a.f], to = a.opts && a.opts.some(function (o) { return o !== '모임'; }) ? pk : wr; if (nm && to.indexOf(nm) < 0) to.push(nm); return nm; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }), z;
+        var pk = [], wr = [], eul = function (l) { z = l[l.length - 1]; return l.join(', ') + (C.hasBatchim(z.charAt(z.length - 1)) ? '을' : '를'); }, w = q.map(function (a) { var nm = { date: list[0].kind === 'sub' ? '결제일' : '날짜', time: '시간', place: '장소', title: '이름', trialEnds: '체험 끝나는 날', amount: '금액', repeat: a.meet ? '반복' : '결제 주기', until: '끝나는 날' }[a.f], to = a.opts && a.opts.some(function (o) { return o !== '모임'; }) ? pk : wr; if (nm && to.indexOf(nm) < 0) to.push(nm); return nm; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }), z;
         if (w.length) bad = '위에서 ' + (pk.length ? eul(pk) + (wr.length ? ' 고르고 ' : ' 골라 주세요') : '') + (wr.length ? eul(wr) + ' 적어 주세요' : '');
       }
-      if (q.length && !problem(list[0]) && !timeless(list[0])) bad = nameless(list[0]) ? '이름을 안 적으면 ‘모임’으로 넣어요' : q[0].meet ? '되풀이를 안 고르면 한 번만 넣어요' : q[0].f === 'until' ? '끝나는 날을 안 고르면 계속 되풀이돼요' : '위에 물어본 칸은 비운 채로 넣어요';
+      if (q.length && !problem(list[0]) && !timeless(list[0])) bad = nameless(list[0]) ? '이름을 안 적으면 ‘모임’으로 넣어요' : q[0].meet ? '반복를 안 고르면 한 번만 넣어요' : q[0].f === 'until' ? '끝나는 날을 안 고르면 계속 반복돼요' : '위에 물어본 칸은 비운 채로 넣어요';
       var tl = list.filter(timeless).length;
       if (tl && !bad.replace(/^위에서.*/, '') && !(all === 1 && problem(list[0]))) { if (all === 1 && !dup && !list[0].upd) { go.textContent = '시간 없이 넣기'; bad = '위에서 시간을 고르면 같이 넣어요'; } else if (all > 1) bad = '시간이 비어 있는 ' + tl + '개는 시간 없이 들어가요'; }
       if (!n && all > 1 && state.drafts.every(function (d) { return d.dup; })) { why.hidden = false; why.textContent = '모두 이미 달력에 있어요'; return; }
+      if (!bad && n && S.doc.example) bad = '넣으면 보고 계신 예시는 사라져요';
       why.hidden = !bad || !n; why.textContent = bad;
       if (state.same) { go.textContent = '그대로 두기'; go.disabled = false; why.hidden = true; } // 똑같은 글을 또 붙였다
     }
     function hardBox() { // 화면이 자주 틀리는 글이면 Claude를 먼저 권하고, 화면이 읽은 것은 접어 둔다
       return h('div', { class: 'hard' }, h('strong', { text: state.hard }), goClaude('btn', 'Claude에게 읽히기'), h('p', { text: '누르면 글이 복사되고 Claude가 열려요. 붙여 넣고 보낸 뒤, 받은 답을 복사해서 돌아오세요.' }),
-        h('button', { class: 'peek', type: 'button', 'aria-expanded': String(!!state.peek), onclick: function () { state.peek = !state.peek; draw(); } }, state.peek ? '화면이 읽은 것 접기' : '화면이 읽은 것 보기'));
+        h('button', { class: 'peek', type: 'button', 'aria-expanded': String(!!state.peek), onclick: function () { state.peek = !state.peek; draw(); } }, state.peek ? '찾은 일정 접기' : '찾은 일정 보기'));
     }
     function draw() {
       var had = out.childNodes.length > 0 && !out.querySelector('.note');
@@ -1501,27 +1538,27 @@
         else if (state.skip === 'parcel') out.appendChild(h('div', { class: 'note', text: '택배나 배송 안내 같아요. 모임이나 구독이 아니라서 넣지 않았어요.' }));
         else if (state.skip === 'refund') out.appendChild(h('div', { class: 'note', text: '결제가 취소됐다는 글 같아요. 넣을 것은 없어요.' }));
         else if (state.skip === 'ad') out.appendChild(h('div', { class: 'note', text: '광고 문자 같아요. 달력에 넣지 않았어요.' }));
-        else if (state.skip === 'once') out.appendChild(h('div', { class: 'note', text: '한 번만 낸 돈 같아요. 되풀이해서 나가는 돈이 아니라 넣지 않았어요.' }));
+        else if (state.skip === 'once') out.appendChild(h('div', { class: 'note', text: '한 번만 낸 돈 같아요. 반복해서 나가는 돈이 아니라 넣지 않았어요.' }));
         else if (state.skip === 'later') out.appendChild(h('div', { class: 'note', text: '아직 날짜가 정해지지 않은 글 같아요. 정해지면 그때 넣어 주세요.' }));
         else if (state.skip === 'chat') out.appendChild(h('div', { class: 'note', text: '일정이 안 보여요. 날짜나 시간, 장소가 적힌 글을 붙여 넣어 주세요.' }));
         if (state.skip === 'json') { add(out, h('div', { class: 'note', role: 'status', text: nothingSay(ta.value) })); var na = h('div', { class: 'told' }); add(na, nothingAsks(ta.value)); if (na.firstChild) out.appendChild(na); return check(); }
-        if (state.skip && state.skip !== 'empty' && state.skip !== 'refund' && !cx) { var big = askBig('일정이 있는 글이라면 Claude가 더 잘 읽어요.'); if (big) out.appendChild(big); }
+        if (state.skip && state.skip !== 'empty' && state.skip !== 'refund' && !cx) { var big = askBig('일정이 있는 글이라면 Claude에게 맡겨 볼까요?'); if (big) out.appendChild(big); }
         if (state.skip && state.skip !== 'empty') out.appendChild(h('button', { class: 'morebtn', type: 'button', text: '그래도 직접 적어서 넣기', onclick: function () { var mb = state.maybe && state.maybe[0]; state.drafts = [mb ? Object.assign(mb, { on: true, fromText: true }) : Object.assign(blankDraft(), { on: true })]; draw(); } }));
         return check();
       }
       if (state.hard && !state.json && !state.manual) {
-        if (state.left.indexOf('cancel') >= 0) add(out, cancelBox(ta.value, true));
+        if ((state.left || []).indexOf('cancel') >= 0) add(out, cancelBox(ta.value, true));
         out.appendChild(hardBox());
         if (!state.peek) { sh.foot.hidden = true; src.hidden = true; if (ta.hidden) { fold.hidden = false; clear(fold); add(fold, [h('span', { class: 'pasted-t', text: ta.value.trim().split('\n')[0].slice(0, 80) }), h('b', { text: '글 고치기' })]); } return; }
         fold.hidden = true;
       }
-      var LEFT = { parcel: '택배 안내', refund: '결제가 취소됐다는 문자', cancel: '취소됐다는 글', ad: '광고 문자', once: '한 번만 낸 돈', later: '날짜가 아직 정해지지 않은 글', chat: '일정이 안 보이는 글' };
+      var LEFT = { parcel: '택배 안내', refund: '결제가 취소됐다는 문자', cancel: '쉬거나 취소된 날', ad: '광고 문자', once: '한 번만 낸 돈', later: '날짜가 아직 정해지지 않은 글', chat: '일정이 안 보이는 글' };
       var skipped = (state.left || []).map(function (x) { return LEFT[x]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
       var gone = skipped.length ? h('div', { class: 'note', text: '같이 붙인 글에서 이런 것은 뺐어요: ' + skipped.join(', ') }) : null;
       var lost = !state.json && ta.value.trim() ? unseen() : null; if (lost) state.onlyOne = false;
       if (state.onlyOne) gone = [h('div', { class: 'note', text: '글에 적힌 것이 더 있는 것 같은데 ' + (state.drafts.length > 1 ? state.drafts.length + '개만' : '하나만') + ' 읽었어요. 빠진 것은 Claude에게 읽히거나 한 줄씩 따로 붙여 주세요.' }), gone];
       if (state.cards) add(out, told());
-      if (!state.json && !state.hard && state.left.indexOf('cancel') >= 0) add(out, cancelBox(ta.value, true));
+      if (!state.json && !state.hard && (state.left || []).indexOf('cancel') >= 0) add(out, cancelBox(ta.value, true));
       if (state.cards && state.json.bad) out.appendChild(h('div', { class: 'note', style: 'margin:0 0 12px', text: '답에서 읽지 못한 것 ' + state.json.bad + '개는 뺐어요.' }));
       if (state.drafts.length === 1) {
         var d1 = state.drafts[0], bare = state.manual || !d1.title && !d1.date && !openAsks(d1).length; // 읽은 것이 없으면 바로 적는다
@@ -1544,8 +1581,8 @@
       if (state.json && !state.cards) {
         var items = state.json.doc.items.filter(function (x, i) { return state.picks[i]; }), res, months = items.map(function (x) { return C.ym(x.date); }).sort();
         commit(function (doc) {
-          if (state.replace) { doc.items = []; doc.people = state.json.doc.people || {}; doc.usdKrw = state.json.doc.usdKrw || doc.usdKrw; delete doc.example; }
-          else { if (state.json.doc.usdKrw && !doc.usdKrw) doc.usdKrw = state.json.doc.usdKrw; Object.keys(state.json.doc.people || {}).forEach(function (n) { if (!doc.people[n]) doc.people[n] = state.json.doc.people[n]; }); }
+          if (state.replace) { doc.items = []; doc.people = state.json.doc.people || {}; doc.usdKrw = state.json.doc.usdKrw || doc.usdKrw; doc.wish = state.json.doc.wish || []; delete doc.example; }
+          else { addWish(doc, state.json.doc.wish); if (state.json.doc.usdKrw && !doc.usdKrw) doc.usdKrw = state.json.doc.usdKrw; Object.keys(state.json.doc.people || {}).forEach(function (n) { if (!doc.people[n]) doc.people[n] = state.json.doc.people[n]; }); }
           res = C.mergeItems(doc, items);
         }, state.replace ? '모두 바꿨어요' : items.length + '개를 넣었어요', false, true);
         held = null; setWait(''); closeAll(); afterAdd(months);
@@ -1598,7 +1635,7 @@
     if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) (dates || []).forEach(function (d) { landing[d] = 1; var st = doc0.querySelector('.day[data-date="' + d + '"] .stack'); if (st) st.classList.add('wait'); });
     if (far) setTimeout(function () { goMonth(m); }, 260);
     setTimeout(function () { landing = {}; doc0.querySelectorAll('.stack.wait').forEach(function (x) { x.classList.remove('wait'); }); (dates || []).forEach(function (d) { var st = doc0.querySelector('.day[data-date="' + d + '"] .stack'); if (st) { st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop'); } }); }, far ? 1250 : 240);
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); $('app').scrollTop = 0;
   }
   function openEdit(it, after, key) {
     key = key || it.id;
@@ -1614,7 +1651,7 @@
   }
 
   // ───────────────────────── 자세히 보기: 모임
-  function saveOver(id, n) { var x = byId(id); ['feeBy', 'raise'].forEach(function (k) { if (!(k in n)) delete x[k]; }); Object.assign(x, n); } // 새로 적은 내용에 없는 칸은 옛것이 남지 않게 한다
+  function saveOver(id, n) { var x = byId(id); ['feeBy', 'raise', 'pass'].forEach(function (k) { if (!(k in n)) delete x[k]; }); Object.assign(x, n); } // 새로 적은 내용에 없는 칸은 옛것이 남지 않게 한다
   function occOf(it, orig) { var mv = it.moves && it.moves[orig]; return { date: mv ? mv.date : orig, time: mv ? (mv.time || it.time) : it.time, place: mv && mv.place || it.place, orig: orig, item: it, kind: 'meet' }; }
   function isPast(o) { var now = nowDate(); return o.date < now || (o.date === now && o.time && (C.endAt(o.item, o.time) || o.time) <= nowTime()); }
   function removeItem(doc, id) { doc.items = doc.items.filter(function (x) { return x.id !== id; }); }
@@ -1633,10 +1670,23 @@
       b.appendChild(h('div', { class: 'dt-head' }, badge(it, 'meet', who), h('div', null, h('div', { class: 'dt-title', text: meetName(it, who) }), h('div', { class: 'dt-when', text: C.whenText(o) + '\u00a0· ' + nb(C.dayWord(now, o.date)) }))));
       var kv = h('dl', { class: 'kv' });
       function row(k, v) { if (v) add(kv, [h('dt', { text: k }), h('dd', { text: v })]); }
-      row('되풀이', rep ? C.repeatText(it) + (it.until ? ' (' + shortDate(it.until) + '까지)' : '') : '');
+      row('반복', rep ? C.repeatText(it) + (it.until ? ' (' + shortDate(it.until) + '까지)' : '') : '');
       row('장소', o.place); row('누구와', !it.host && it.with.length > 2 ? it.with.join(', ') : '');
       row('회비', it.fee ? feeT(it) : ''); row('준비', it.prep ? it.prep + (it.prepDue ? ' (' + shortDate(it.prepDue) + '까지)' : '') : ''); row('이날 메모', (!rep || String(it.notes[orig] || '').length > 20) && it.notes[orig]); row('메모', it.memo);
       if (kv.firstChild) b.appendChild(kv);
+      var pu = C.passUse(S.doc, it, now);
+      if (pu) b.appendChild(h('div', { class: 'lead pass' }, h('div', { class: 'lead-k', text: pu.over ? '멤버십이 ' + shortDate(pu.until) + '에 끝났어요' : '멤버십 ' + shortDate(pu.until) + '까지' }),
+        h('div', { class: 'lead-n num', text: pu.went ? '한 번에 ' + C.won(pu.per) : C.won(pu.amount) }),
+        h('div', { class: 'lead-s num', text: (pu.went ? C.won(pu.amount) + ' 내고 ' + pu.went + '번 갔어요' : '아직 다녀온 기록이 없어요') + (pu.left && !pu.over ? '\u00a0· ' + nb(pu.left + '번 남음') : '') })));
+      else if (!it.fee && (rep || S.doc.items.filter(function (x) { return x.kind === 'meet' && x.title === it.title; }).length > 1)) {
+        var same = S.doc.items.filter(function (x) { return x.kind === 'meet' && x.title === it.title; }), ds = same.map(function (x) { return x.date; }).sort(), tmp = { date: ds[0], until: rep ? it.until : ds[ds.length - 1] }, pb = h('div', { class: 'pass-add' });
+        var openP = h('button', { class: 'also', type: 'button', text: '한 시즌 낸 돈 적기', onclick: function () {
+          var bad = h('p', { class: 'hint', role: 'status', hidden: true });
+          clear(pb); add(pb, [passFields(tmp, function () { bad.hidden = true; }), bad, h('button', { class: 'btn sm', type: 'button', text: '적어 두기', onclick: function () { if (!tmp.pass) { bad.hidden = false; bad.textContent = tmp.passBad ? '멤버십 기간을 채워 주세요.' : '낸 돈을 적어 주세요.'; return; } commit(function () { byId(id).pass = tmp.pass; }, '멤버십을 적었어요'); draw(); } })]);
+          var fi = pb.querySelector('input'); if (fi) fi.focus();
+        } });
+        pb.appendChild(openP); b.appendChild(pb);
+      }
       // 같은 시간에 겹치는 모임
       if (o.time) {
         var clash = C.range(S.doc, o.date, o.date).filter(function (x) { if (x.kind !== 'meet' || x.item.id === it.id || !x.time) return false; var a1 = o.time, a2 = C.endAt(it, o.time) || addH(o.time, 2), b1 = x.time, b2 = C.endAt(x.item, x.time) || addH(x.time, 2); return a1 < b2 && b1 < a2; });
@@ -1675,6 +1725,12 @@
             h('button', { class: 'btn sm ' + (went === false ? '' : 'light'), type: 'button', 'aria-pressed': String(went === false), text: '못 갔어요', onclick: function () { commit(function () { var x = byId(id); if (x.went[orig] === false) delete x.went[orig]; else x.went[orig] = false; }, null); draw(); } })));
         }
         b.appendChild(box);
+        if (went !== false) { // 다녀온 날에 남기는 한 줄. 한 해가 지나면 '올해'에 모인다
+          var gi = h('textarea', { class: 'ta got', rows: 2, maxlength: 300, 'aria-label': '남은 한 줄', placeholder: { book: '책에서, 이야기에서 남은 것', run: '오늘 얼마나, 어땠는지', study: '새로 알게 된 것' }[it.type] || '기억하고 싶은 것' });
+          gi.value = it.got[orig] || '';
+          gi.addEventListener('change', function () { var v = gi.value.trim().slice(0, 300); if (v === (it.got[orig] || '')) return; commit(function () { var x = byId(id); if (v) { x.got[orig] = v; if (!(x.host && x.with.length)) x.went[orig] = true; } else delete x.got[orig]; }, v ? o.date.slice(0, 4) + '년에 모아 두었어요' : null); draw(); });
+          b.appendChild(h('label', { class: 'f got-f' }, h('span', { text: '기억에 남은 한 줄' }), gi));
+        }
       }
       var ask = h('div', { class: 'box', hidden: true });
       b.appendChild(ask);
@@ -1682,21 +1738,21 @@
       b.appendChild(h('div', { class: 'textbtns' },
         h('button', { type: 'button', text: '고치기', onclick: function () {
           if (!rep) return openEdit(it, function (n) { commit(function () { saveOver(id, n); }, '고쳤어요'); closeAll(); });
-          scopeAsk(ask, '되풀이하는 모임이에요. 어디까지 고칠까요?', function () {
+          scopeAsk(ask, '반복하는 모임이에요. 어디까지 고칠까요?', function () {
             var one = C.clone(it); one.id = C.uid('meet'); one.repeat = 'none'; one.date = o.date; one.time = o.time; one.end = C.endAt(it, o.time); one.place = o.place; one.until = null; one.skips = []; one.moves = {};
-            ['went', 'came', 'notes'].forEach(function (k) { var v = it[k] && it[k][orig]; one[k] = {}; if (v !== undefined) one[k][o.date] = v; });
+            ['went', 'came', 'notes', 'got'].forEach(function (k) { var v = it[k] && it[k][orig]; one[k] = {}; if (v !== undefined) one[k][o.date] = v; });
             openEdit(one, function (n) { commit(function (doc) { var x = byId(id); if (x.skips.indexOf(orig) < 0) x.skips.push(orig); delete x.moves[orig]; doc.items.push(n); }, '이번 것만 고쳤어요'); closeAll(); }, 'one:' + id + orig);
           }, function () {
             if (orig === it.date) return openEdit(it, function (n) { commit(function () { saveOver(id, n); }, '고쳤어요'); closeAll(); });
-            var next = C.clone(it); next.id = C.uid('meet'); next.date = orig; next.skips = it.skips.filter(function (d) { return d >= orig; }); next.moves = {}; next.went = {}; next.came = {}; next.notes = {};
-            ['moves', 'went', 'came', 'notes'].forEach(function (k) { Object.keys(it[k] || {}).forEach(function (d) { if (d >= orig) next[k][d] = it[k][d]; }); });
+            var next = C.clone(it); next.id = C.uid('meet'); next.date = orig; next.skips = it.skips.filter(function (d) { return d >= orig; }); next.moves = {}; next.went = {}; next.came = {}; next.notes = {}; next.got = {};
+            ['moves', 'went', 'came', 'notes', 'got'].forEach(function (k) { Object.keys(it[k] || {}).forEach(function (d) { if (d >= orig) next[k][d] = it[k][d]; }); });
             openEdit(next, function (n) { commit(function (doc) { byId(id).until = C.addDays(orig, -1); doc.items.push(n); }, '앞으로의 모임을 모두 고쳤어요'); closeAll(); }, 'next:' + id + orig);
           });
         } }),
         h('button', { type: 'button', text: '파일로 받기', onclick: function () { saveFile(safeName(it.title) + '.ics', C.ics([it]), 'text/calendar', coarse); } }),
         h('button', { class: 'red', type: 'button', text: '지우기', onclick: function () {
           if (!rep) { commit(function (doc) { removeItem(doc, id); }, it.title + ' 지웠어요'); return closeAll(); }
-          scopeAsk(ask, '되풀이하는 모임이에요. 어디까지 지울까요?', function () { commit(function () { var x = byId(id); if (x.skips.indexOf(orig) < 0) x.skips.push(orig); }, '이번 것만 지웠어요'); closeAll(); },
+          scopeAsk(ask, '반복하는 모임이에요. 어디까지 지울까요?', function () { commit(function () { var x = byId(id); if (x.skips.indexOf(orig) < 0) x.skips.push(orig); }, '이번 것만 지웠어요'); closeAll(); },
             function () { commit(function (doc) { if (orig <= it.date) removeItem(doc, id); else byId(id).until = C.addDays(orig, -1); }, '앞으로의 모임을 모두 지웠어요'); closeAll(); });
         } })));
     }
@@ -1793,6 +1849,16 @@
     add(b, h('div', { class: 'set' }, h('h3', { text: '불러오기' }), h('p', { text: '저장해 둔 파일이나 Claude가 준 답을 넣어요.' }), h('button', { class: 'btn sm light', type: 'button', text: '불러오기', onclick: function () { openAdd({ from: sh }, 'import'); } })));
   }
   function incoming() { // 주소에 담겨 온 달력이나 모임
+    var tm = /^#t=(.+)$/.exec(location.hash || '');
+    if (tm) { // Claude나 ChatGPT가 만들어 준 링크. 넣기 전에 늘 보여 준다
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      var got = C.readLink(tm[1]); if (!got) { toast('링크에 담긴 일정을 읽지 못했어요. 답을 복사해 ‘넣기’에 붙여 주세요.'); return; }
+      closeAll();
+      var s2 = openAdd({ text: JSON.stringify(got.doc), hideText: true, noReplace: true }, 'import'); s2.title.textContent = 'AI가 정리한 일정';
+      var t2 = s2.body.querySelector('.ta'); if (t2) { t2.hidden = true; var b2 = s2.body.querySelector('.textbtns'); if (b2) b2.hidden = true; }
+      if (got.bad) s2.body.insertBefore(h('div', { class: 'box warn' }, h('p', { text: got.bad + '개는 날짜나 금액이 맞지 않아 뺐어요. AI의 답과 견주어 보세요.' })), s2.body.firstChild);
+      return;
+    }
     var m = /^#([da])=(.+)$/.exec(location.hash || ''); if (!m) return;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     C.unpack(m[2]).then(function (obj) {
@@ -1801,6 +1867,41 @@
       sh.title.textContent = m[1] === 'a' ? '받은 모임' : '옮겨 온 달력';
       var ta = sh.body.querySelector('.ta'); if (ta) { ta.hidden = true; var tb = sh.body.querySelector('.textbtns'); if (tb) tb.hidden = true; }
     }).catch(function () { toast('주소에 담긴 내용을 읽지 못했어요'); });
+  }
+
+  // ───────────────────────── 한 해 돌아보기
+  function openYear(y) {
+    var sh = openSheet(y + '년');
+    function draw() {
+      var now = nowDate(), b = clear(sh.body), yb = C.yearBook(S.doc, y, now), wish = S.doc.wish || [];
+      b.appendChild(h('div', { class: 'yr-top' }, h('div', { class: 'yr-big num' }, h('b', { text: String(yb.went) }), '번'), h('p', { text: yb.clubs.length > 1 ? '모임 ' + yb.clubs.length + '곳에 나갔어요' : yb.clubs.length ? yb.clubs[0].title + '에 나갔어요' : '아직 다녀온 기록이 없어요' })));
+      if (yb.clubs.length) {
+        var card = h('div', { class: 'card' }), top = yb.clubs[0].went;
+        yb.clubs.forEach(function (c) {
+          var pu = C.passUse(S.doc, c.item, now), bar = h('i', { class: 'yr-bar' }); bar.style.width = Math.max(8, Math.round(c.went / top * 100)) + '%'; bar.style.background = deepOf(c.item);
+          card.appendChild(h('div', { class: 'row yr-row' }, badge(c.item, 'meet'), h('span', { class: 'row-main' }, h('span', { class: 'row-t', text: c.title }), bar, pu && pu.went ? h('span', { class: 'row-s num', text: '이번 멤버십은 한 번에 ' + C.won(pu.per) }) : null), h('span', { class: 'row-r num', text: c.went + '번' })));
+        });
+        b.appendChild(card);
+      }
+      if (yb.cut && yb.saved) b.appendChild(h('p', { class: 'hint', text: '안 쓰는 구독 ' + yb.cut + '개를 끊어서 1년에 ' + C.won(yb.saved) + '을 아끼게 됐어요.' }));
+      if (yb.lines.length) {
+        b.appendChild(h('h3', { class: 'yr-h', text: '기억에 남은 한 줄' }));
+        yb.lines.forEach(function (l) { b.appendChild(h('button', { class: 'yr-line', type: 'button', onclick: function () { closeAll(); openMeet(l.id, l.orig); } }, h('span', { class: 'yr-t', text: l.text }), h('span', { class: 'yr-m', text: shortDate(l.date) + '\u00a0· ' + l.title + (l.note ? '\u00a0· ' + l.note : '') }))); });
+      }
+      // 다음 해에 해 보고 싶은 것
+      b.appendChild(h('h3', { class: 'yr-h', text: (y + 1) + '년에 해 보고 싶은 것' }));
+      if (wish.length) { var ws = h('div', { class: 'card wish' }); wish.forEach(function (w) {
+        ws.appendChild(h('div', { class: 'row' }, h('span', { class: 'row-main' }, h('span', { class: 'row-t wrap', text: w })),
+          h('button', { class: 'btn sm light', type: 'button', text: '모임으로 넣기', onclick: function () { closeAll(); openAdd({ kind: 'meet', title: w }); } }),
+          h('button', { class: 'slip-x', type: 'button', 'aria-label': w + ' 지우기', onclick: function () { commit(function (doc) { doc.wish = (doc.wish || []).filter(function (x) { return x !== w; }); if (!doc.wish.length) delete doc.wish; }, null, true); draw(); } }, icon('x'))));
+      }); b.appendChild(ws); }
+      var wi = h('input', { class: 'in', type: 'text', maxlength: 80, placeholder: '예) 클라이밍 배우기', enterkeyhint: 'done', 'aria-label': '해 보고 싶은 것' });
+      function put() { var v = wi.value.trim(); if (!v) { wi.focus(); return; } commit(function (doc) { doc.wish = (doc.wish || []).filter(function (x) { return x !== v; }).concat(v).slice(-30); }, null, true); draw(); }
+      wi.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); put(); } });
+      b.appendChild(h('div', { class: 'wish-in' }, wi, h('button', { class: 'btn sm', type: 'button', text: '적기', onclick: put })));
+      b.appendChild(h('button', { class: 'btn plan', type: 'button', onclick: function () { if (wi.value.trim()) put(); closeAll(); openClaude('plan'); } }, badge({ kind: 'sub', title: 'claude' }, 'pay'), (y + 1) + '년 계획 같이 세우기'));
+    }
+    draw();
   }
 
   // ───────────────────────── 구글 캘린더와 Claude로 이어 쓰기
@@ -1834,11 +1935,11 @@
     return e.rrule ? [C.repeatText(it) + t, d + '부터' + (it.until ? ' ' + shortDate(it.until) + '까지' : '')] : d + t + ' 한 번';
   }
   function googlePrompt() {
-    return '제 구글 캘린더에 아래 모임과 구독 결제일을 넣어 주세요.\n\n- 설명에 "한장달력"과 같은 번호(note 끝에 적힌 것)가 이미 적힌 일정이 있으면 새로 만들지 말고 그 일정을 고쳐 주세요.\n- rrule이 있으면 되풀이 일정으로 만들고, time이 없으면 하루 종일 일정으로 만들어 주세요. 시간대는 Asia/Seoul입니다.\n- skips가 있으면 되풀이에서 그날만 빼 주세요. guess가 true이면 끝나는 시간을 몰라서 2시간으로 적은 것입니다.\n- note는 설명 칸에 그대로 넣어 주세요. 다른 일정은 건드리지 마세요.\n- 넣기 전에 무엇을 새로 만들고 고칠지 먼저 보여 주세요.\n\n```json\n' + JSON.stringify([].concat.apply([], sendable().map(function (it) { var p = C.gcalPlan(it, nowDate()); return p.events.map(function (e) { var o = {}; ['title', 'date', 'time', 'endDate', 'endTime', 'guess', 'rrule', 'place', 'note'].forEach(function (k) { if (e[k]) o[k] = e[k]; }); if (e.rrule && p.gaps.length) o.skips = p.gaps; return o; }); })), null, 1) + '\n```';
+    return '제 구글 캘린더에 아래 모임과 구독 결제일을 넣어 주세요.\n\n- 설명에 "한장달력"과 같은 번호(note 끝에 적힌 것)가 이미 적힌 일정이 있으면 새로 만들지 말고 그 일정을 고쳐 주세요.\n- rrule이 있으면 반복 일정으로 만들고, time이 없으면 하루 종일 일정으로 만들어 주세요. 시간대는 Asia/Seoul입니다.\n- skips가 있으면 반복에서 그날만 빼 주세요. guess가 true이면 끝나는 시간을 몰라서 2시간으로 적은 것입니다.\n- note는 설명 칸에 그대로 넣어 주세요. 다른 일정은 건드리지 마세요.\n- 넣기 전에 무엇을 새로 만들고 고칠지 먼저 보여 주세요.\n\n```json\n' + JSON.stringify([].concat.apply([], sendable().map(function (it) { var p = C.gcalPlan(it, nowDate()); return p.events.map(function (e) { var o = {}; ['title', 'date', 'time', 'endDate', 'endTime', 'guess', 'rrule', 'place', 'note'].forEach(function (k) { if (e[k]) o[k] = e[k]; }); if (e.rrule && p.gaps.length) o.skips = p.gaps; return o; }); })), null, 1) + '\n```';
   }
   var SHAPE = '{"v":1,"items":[\n{"id":"m-dokseo","kind":"meet","title":"독서모임","type":"book","date":"2027-01-09","time":"15:00","end":"18:00","place":"강남","repeat":"monthlyNth","prep":"책 읽기","fee":null},\n{"id":"s-video","kind":"sub","title":"넷플릭스","amount":17000,"currency":"KRW","date":"2027-01-05","repeat":"monthly","trialEnds":null}\n]}\n\ntype: book 독서, run 운동, study 공부, meal 밥, talk 이야기 모임, etc 그 밖\n모임의 repeat: none, weekly, biweekly, monthlyDate 같은 날짜, monthlyNth 같은 째 주 같은 요일, monthlyLast 마지막 주 같은 요일\n구독의 repeat: monthly, yearly';
   function bringPrompt() {
-    return '제 구글 캘린더에서 앞으로 석 달 일정을 보고, 한장달력에 넣을 것만 골라 주세요.\n\n- 고를 것: 독서모임, 운동 모임, 스터디, 동호회처럼 되풀이하는 모임과 구독 결제일.\n- 뺄 것: 회사 회의, 병원, 개인 약속, 설명에 "한장달력"이 적힌 일정.\n- 모르는 금액이나 시간은 지어내지 말고 저에게 물어봐 주세요.\n- 아래 모양의 JSON을 코드 칸 하나에 담아 주세요. 제가 한장달력의 ‘넣기’에 붙여 넣겠습니다.\n\n' + SHAPE;
+    return '제 구글 캘린더에서 앞으로 석 달 일정을 보고, 한장달력에 넣을 것만 골라 주세요.\n\n- 고를 것: 독서모임, 운동 모임, 스터디, 동호회처럼 반복하는 모임과 구독 결제일.\n- 뺄 것: 회사 회의, 병원, 개인 약속, 설명에 "한장달력"이 적힌 일정.\n- 모르는 금액이나 시간은 지어내지 말고 저에게 물어봐 주세요.\n- 아래 모양의 JSON을 코드 칸 하나에 담아 주세요. 제가 한장달력의 ‘넣기’에 붙여 넣겠습니다.\n\n' + SHAPE;
   }
   function openGoogle(only, from) {
     var sh = openSheet('구글 캘린더', from ? { from: from } : {});
@@ -1874,18 +1975,64 @@
     }
     draw();
   }
-  function openClaude() {
-    var sh = openSheet('Claude에게 맡기기'), b = sh.body, mine = mineDoc();
-    function ask(t, s) {
-      return h('button', { class: 'row', type: 'button', onclick: function () { copy(s + '\n\n아래는 지금 제 한장달력 내용입니다. 바꿀 것이 있으면 같은 모양의 JSON 전체를 코드 칸 하나에 담아 주세요. 제가 한장달력의 ‘넣기’에 붙여 넣겠습니다. 모르는 날짜와 금액은 지어내지 말고 물어봐 주세요.\n\n```json\n' + JSON.stringify(mine) + '\n```\n\n새로 넣을 때 쓰는 모양\n' + SHAPE, '복사했어요. Claude 대화창에 붙여 넣으세요.', 'Claude에게 보낼 글'); } },
-        h('span', { class: 'row-main' }, h('span', { class: 'row-t wrap', text: t })), h('span', { class: 'row-r' }, h('span', { class: 'pill', text: '복사' })));
+  var AIS = { claude: { name: 'Claude', to: 'Claude로', url: 'https://claude.ai/new' }, gpt: { name: 'ChatGPT', to: 'ChatGPT로', url: 'https://chatgpt.com/' } };
+  var HOME = 'https://woocheol33.github.io/hanjang-calendar/', PREFILL = 7500; // 주소가 이보다 길면 중간에 잘릴 수 있어 복사만 한다
+  function linkRule() {
+    return '새로 넣을 모임이나 구독이 있으면 답 끝에 누를 수 있는 링크 하나를 [한장달력에 넣기](주소) 모양으로 주세요. 주소는 아래 규칙대로 만들어 주세요.\n' +
+      (canLink ? location.origin + location.pathname : HOME) + '#t= 뒤에 한 건씩 적고, 여러 건은 ; 로 잇습니다. 칸은 ~ 로 나누고, 빈칸은 _ 로, 괄호는 빼고 적습니다. 모르는 칸은 비워 둡니다.\n' +
+      '모임: meet~이름~2027-01-09~15:00~장소~반복 (반복는 none, weekly, biweekly, monthlyDate 매달 같은 날짜, monthlyNth 매달 같은 째 주 같은 요일, monthlyLast 매달 마지막 주)\n' +
+      '구독: sub~이름~2027-01-05~17000~monthly (매년이면 yearly, 달러면 20USD)\n' +
+      '날짜나 금액을 모르면 지어내지 말고 저에게 먼저 물어봐 주세요.';
+  }
+  function brief4ai(doc, full) { // 사람이 읽는 말로 짧게 줄인 내 달력
+    var now = nowDate(), out = [], y = +now.slice(0, 4), yb = C.yearBook(doc, y, now);
+    doc.items.forEach(function (it) {
+      if (it.kind === 'sub') { if (C.active(it, now)) { var un = C.unused(it); out.push('- 구독 ' + it.title + ', ' + C.money(it.amount, it.currency) + ', ' + C.repeatText(it) + (un ? ', ' + C.monthsWord(un) + '째 안 씀' : '')); } return; }
+      var nx = C.nextOf(it, now), pu = C.passUse(doc, it, now); if (!nx && !full) return;
+      out.push('- 모임 ' + it.title + (nx ? ', 다음 ' + nx.date + (nx.time ? ' ' + nx.time : '') : ', 끝남') + (it.repeat !== 'none' ? ', ' + C.repeatText(it) : '') + (it.place ? ', ' + it.place : '') + (it.prep ? ', 준비 ' + it.prep : '') + (it.fee ? ', 회비 ' + feeT(it) : '') + (pu ? ', 멤버십 ' + C.won(pu.amount) + ' ' + pu.until + '까지, ' + pu.went + '번 감' : ''));
+    });
+    if (full) {
+      if (yb.went) out.push('', y + '년에 다녀온 것: ' + yb.clubs.map(function (c) { return c.title + ' ' + c.went + '번'; }).join(', '));
+      if (yb.lines.length) out.push('남긴 한 줄:', yb.lines.slice(0, 12).map(function (l) { return '- ' + l.date + ' ' + l.title + ': ' + l.text; }).join('\n'));
+      if ((doc.wish || []).length) out.push((y + 1) + '년에 해 보고 싶은 것: ' + doc.wish.join(', '));
     }
-    b.appendChild(h('p', { class: 'hint', style: 'margin:0 0 6px', text: '눌러서 복사하고 Claude에 붙여 넣으세요. 받은 답은 ‘넣기’에 붙이면 달력에 들어가요.' }));
-    b.appendChild(h('div', { class: 'card' },
-      ask('이 공지 달력에 넣어 줘', '지금부터 모임 공지나 결제 문자, 캡처를 보내면 한장달력에 넣을 수 있게 바꿔 주세요. 먼저 "공지를 보내 주세요"라고만 답해 주세요.'),
-      ask('끊을 만한 구독 골라 줘', '제 구독을 보고 끊을 만한 것을 골라 주세요. used가 false인 달은 안 쓴 달입니다. 1년이면 얼마가 나가는지도 알려 주세요.'),
-      ask('이번 달 모임 준비 챙겨 줘', '다가오는 모임을 날짜순으로 보고, 읽을 책이나 준비할 것을 언제까지 하면 좋을지 짧게 정리해 주세요. 서로 겹치는 모임이 있으면 먼저 알려 주세요.')));
-    b.appendChild(h('div', { class: 'box' }, h('h3', { text: '받은 답 넣기' }), h('button', { class: 'btn sm', type: 'button', text: 'Claude의 답 붙여 넣기', onclick: function () { closeAll(); openAdd(); } })));
+    return out.join('\n');
+  }
+  function openClaude(start) {
+    var ai = AIS[S.prefs.ai] ? S.prefs.ai : 'claude', topic = '', y = +nowDate().slice(0, 4), mine = mineDoc();
+    var sh = openSheet('AI에게 말하기'), b = sh.body;
+    var ta = h('textarea', { class: 'ta say', 'aria-label': 'AI에게 할 말', placeholder: '토요일 세 시 강남 독서모임 넣어 줘' }), next = h('p', { class: 'hint', role: 'status', hidden: true });
+    var SAY = {
+      cut: ['끊을 구독 골라 줘', '제 구독을 보고 끊을 만한 것을 골라 주세요. 안 쓴 달이 많은 것부터 보고, 1년이면 얼마가 나가는지도 알려 주세요.'],
+      prep: ['모임 준비 챙겨 줘', '다가오는 모임을 날짜순으로 보고, 준비할 것을 언제까지 하면 좋을지 짧게 정리해 주세요. 서로 겹치는 모임이 있으면 먼저 알려 주세요.'],
+      plan: [(y + 1) + '년 계획 세워 줘', '올해 다녀온 모임과 남긴 한 줄을 보고 제가 무엇에 꾸준했는지 짚어 주세요. 그걸 바탕으로 ' + (y + 1) + '년에 이어 갈 것, 줄일 것, 새로 해 볼 것을 하나씩 골라 주세요. 새로 해 볼 것은 제가 다닐 만한 모임이나 커뮤니티의 종류로 말해 주고, 실제 있는 곳의 이름, 날짜, 값은 확인한 것만 적어 주세요. 답하기 전에 한 달에 쓸 수 있는 돈과 시간을 먼저 물어봐 주세요.']
+    };
+    function textOf() {
+      var said = ta.value.trim() || '지금부터 모임 공지나 결제 문자, 캡처를 보내면 한장달력에 넣을 수 있게 바꿔 주세요. 먼저 "공지를 보내 주세요"라고만 답해 주세요.', list = brief4ai(mine, topic === 'plan');
+      return said + '\n\n오늘은 ' + C.korD(nowDate()) + '(' + nowDate() + ')입니다.' + (list ? '\n\n제 한장달력\n' + list : '') + '\n\n' + linkRule();
+    }
+    var ideas = h('div', { class: 'ideas' }, ['cut', 'prep', 'plan'].map(function (k) { return h('button', { class: 'idea', type: 'button', text: SAY[k][0], onclick: function () { var cur = ta.value.trim(), canned = Object.keys(SAY).some(function (x) { return SAY[x][1] === cur; }); topic = k; ta.value = cur && !canned && cur.indexOf(SAY[k][1]) < 0 ? cur + '\n\n' + SAY[k][1] : canned || !cur ? SAY[k][1] : cur; fitTa(ta); see(); } }); }));
+    var pick = h('div', { class: 'seg ai-seg', role: 'group', 'aria-label': '어느 AI로 갈까요' }), go = h('div', { class: 'ai-go' });
+    function draw() {
+      clear(pick); clear(go);
+      Object.keys(AIS).forEach(function (k) { pick.appendChild(h('button', { type: 'button', 'aria-pressed': String(ai === k), text: AIS[k].name, onclick: function () { ai = S.prefs.ai = k; savePrefs(); next.hidden = true; draw(); } })); });
+      var a = h('a', { class: 'btn go-claude', href: AIS[ai].url, target: '_blank', rel: 'noopener noreferrer', text: AIS[ai].to + ' 가기' });
+      a.addEventListener('click', function (e) {
+        var t = textOf(), q = AIS[ai].url + '?q=' + encodeURIComponent(t), fits = q.length <= PREFILL, ok = copySync(t);
+        if (!fits && !ok) { e.preventDefault(); copy(t, null, AIS[ai].name + '에 보낼 글'); return; }
+        a.href = fits ? q : AIS[ai].url;
+        next.hidden = false; next.textContent = fits ? '글이 채워진 채로 열려요. 비어 있으면 붙여 넣으세요. ' + (ok ? '이미 복사해 두었어요.' : '') : '글이 길어서 복사해 두었어요. 대화창에 붙여 넣고 보내세요.';
+        setTimeout(function () { a.href = AIS[ai].url; }, 500);
+      });
+      go.appendChild(a);
+    }
+    var full = h('div', { class: 'ai-full', hidden: true }), seeB = h('button', { class: 'also see', type: 'button', 'aria-expanded': 'false', text: '보낼 글 전체 보기', onclick: function () { full.hidden = !full.hidden; seeB.setAttribute('aria-expanded', String(!full.hidden)); seeB.textContent = full.hidden ? '보낼 글 전체 보기' : '보낼 글 접기'; see(); } });
+    function see() { if (!full.hidden) full.textContent = textOf(); }
+    ta.addEventListener('input', see);
+    draw();
+    add(b, [ta, ideas, pick, go, next, h('p', { class: 'hint', text: (mine.items.length ? '적은 말과 내 달력을 간추린 글이 그 AI로 가요. ' : '적은 말만 그 AI로 가요. ') + 'AI가 준 ‘한장달력에 넣기’ 링크를 누르면 여기로 돌아와요.' }), seeB, full,
+      h('button', { class: 'also', type: 'button', text: '받은 답을 직접 붙이기', onclick: function () { closeAll(); openAdd({ answer: true }); } })]);
+    if (SAY[start]) { topic = start; ta.value = SAY[start][1]; setTimeout(function () { fitTa(ta); }, 0); }
   }
 
   // ───────────────────────── 설정
@@ -1960,7 +2107,7 @@
     }
     S.prefs.lastMonth = cur; savePrefs();
     $('btn-set').appendChild(icon('gear', 1.8));
-    add($('btn-add'), [icon('plus', 2.8), '넣기']); $('btn-add').parentNode.appendChild(doodle('burst', 'bst'));
+    add($('btn-add'), [icon('plus', 2.8), '넣기']); add($('btn-claude'), [badge({ kind: 'sub', title: 'claude' }, 'pay'), 'AI에게 말하기']); $('btn-claude').addEventListener('click', function () { openClaude(); });
     $('btn-add').addEventListener('click', function () { openAdd(); });
     $('btn-set').addEventListener('click', openSettings);
     $('hero').addEventListener('click', function () { if (!S.doc.items.length) { openAdd(); return; } S.prefs.hero = heroMode() === 'meet' ? 'money' : 'meet'; savePrefs(); heroPrev = ''; renderHero(false); });
@@ -1983,7 +2130,7 @@
     goto: function (m) { goMonth(m); },
     clear: function () { S.doc = emptyDoc(); save(); S.view = C.ym(nowDate()); render(); },
     setNow: function (isoStr) { S.fakeNow = isoStr || null; S.view = C.ym(nowDate()); render(); },
-    load: function (obj, replace) { var r = C.readDoc(obj); if (!r) return 0; if (replace) S.doc = emptyDoc(); C.mergeItems(S.doc, r.doc.items); Object.assign(S.doc.people, r.doc.people); if (r.doc.usdKrw) S.doc.usdKrw = r.doc.usdKrw; save(); render(); return r.doc.items.length; },
+    load: function (obj, replace) { var r = C.readDoc(obj); if (!r) return 0; if (replace) S.doc = emptyDoc(); C.mergeItems(S.doc, r.doc.items); Object.assign(S.doc.people, r.doc.people); if (r.doc.usdKrw) S.doc.usdKrw = r.doc.usdKrw; addWish(S.doc, r.doc.wish); save(); render(); return r.doc.items.length; },
     data: function () { return exportDoc(); },
     example: loadExample,
     flipTo: function (p, dir) { if (!flip) startFlip(C.shiftYM(S.view, dir || 1), dir || 1); flip.p = p; flip.f.set(p); },

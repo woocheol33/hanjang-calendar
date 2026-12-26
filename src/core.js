@@ -83,6 +83,9 @@ var Core = (function () {
       it.went = dateMap(it.went, function (v) { return typeof v === 'boolean' ? v : undefined; });
       it.came = dateMap(it.came, function (v) { return Array.isArray(v) ? cleanNames(v) : undefined; });
       it.notes = dateMap(it.notes, function (v) { return typeof v === 'string' && v.trim() ? v.slice(0, 200) : undefined; });
+      it.got = dateMap(it.got, function (v) { return typeof v === 'string' && v.trim() ? v.trim().slice(0, 300) : undefined; }); // 다녀와서 남긴 한 줄
+      var ps = it.pass; delete it.pass; // 멤버십: 한 번에 내고 정한 날까지 다닌다 (트레바리 한 시즌, 헬스 석 달)
+      if (isObj(ps) && typeof ps.amount === 'number' && isFinite(ps.amount) && ps.amount > 0 && validDate(ps.from) && validDate(ps.until) && ps.until >= ps.from) it.pass = { amount: ps.amount, from: ps.from, until: ps.until };
     } else {
       if (typeof it.amount !== 'number' || !isFinite(it.amount) || it.amount < 0) return null;
       it.currency = it.currency === 'USD' ? 'USD' : 'KRW';
@@ -118,6 +121,7 @@ var Core = (function () {
       var p = src.people[n]; if (!isObj(p)) return;
       doc.people[n] = { every: typeof p.every === 'number' && p.every > 0 ? Math.round(p.every) : null, mute: p.mute === true || p.hide === true, hide: p.hide === true };
     });
+    if (Array.isArray(src.wish)) { var ws = []; src.wish.forEach(function (w) { if (typeof w === 'string' && w.trim() && ws.indexOf(w.trim().slice(0, 80)) < 0) ws.push(w.trim().slice(0, 80)); }); if (ws.length) doc.wish = ws.slice(0, 30); } // 내년에 해 보고 싶은 것
     if (src.quiet === true) doc.quiet = true;
     if (src.example === true) doc.example = true;
     return { doc: doc, bad: bad };
@@ -130,7 +134,7 @@ var Core = (function () {
     incoming.forEach(function (n) {
       if (at[n.id] === undefined) { at[n.id] = doc.items.length; doc.items.push(n); added++; return; }
       var o = doc.items[at[n.id]], m = Object.assign({}, o, n);
-      ['went', 'came', 'notes', 'moves', 'used'].forEach(function (k) { if (isObj(o[k]) || isObj(n[k])) m[k] = Object.assign({}, o[k] || {}, n[k] || {}); });
+      ['went', 'came', 'notes', 'got', 'moves', 'used'].forEach(function (k) { if (isObj(o[k]) || isObj(n[k])) m[k] = Object.assign({}, o[k] || {}, n[k] || {}); });
       if (o.skips || n.skips) m.skips = (o.skips || []).concat(n.skips || []).filter(function (d, i, a) { return a.indexOf(d) === i; });
       doc.items[at[n.id]] = m; changed++;
     });
@@ -221,7 +225,47 @@ var Core = (function () {
       if (o.kind === 'pay' && !o.free) { t[o.item.currency === 'USD' ? 'usd' : 'krw'] += o.amount; t.n++; }
       else if (o.kind === 'meet' && o.item.fee && o.item.went[o.orig] !== false) { t.krw += o.item.fee; t.fee += o.item.fee; }
     });
+    passes(doc).forEach(function (p) { // 멤버십은 낸 날에 한 번만 센다
+      if (ym(p.from) !== m || (from && p.from < from) || (to && p.from > to)) return;
+      t.krw += p.amount; t.fee += p.amount;
+    });
     return t;
+  }
+  /* 멤버십 목록. 앞으로의 모임을 고치면 같은 멤버십이 둘로 나뉘어 적히므로 이름과 기간이 같으면 하나로 본다 */
+  function passes(doc) {
+    var seen = {}, out = [];
+    doc.items.forEach(function (it) {
+      if (it.kind !== 'meet' || !it.pass) return;
+      var k = [it.title, it.pass.from, it.pass.until, it.pass.amount].join('|');
+      if (seen[k]) { seen[k].items.push(it); return; }
+      out.push(seen[k] = { title: it.title, amount: it.pass.amount, from: it.pass.from, until: it.pass.until, items: [it] });
+    });
+    return out;
+  }
+  function attended(it, d) { return it.went[d] === true || !!(it.came && it.came[d]) || !!(it.got && it.got[d]); }
+  /* 이 멤버십으로 지금까지 몇 번 있었고 몇 번 갔는가. per는 간 횟수로 나눈 돈 */
+  function passUse(doc, it, now) {
+    var ps = it.kind === 'meet' ? passes(doc).filter(function (x) { return x.title === it.title; }).sort(function (a, b) { return a.from < b.from ? 1 : -1; }) : [], p = ps.filter(function (x) { return x.from <= now && x.until >= now; })[0] || ps[0]; if (!p) return null; // 회차마다 따로 넣은 모임도 이름이 같으면 같은 멤버십이다
+    var name = it.title, all = range({ items: doc.items.filter(function (x) { return x.kind === 'meet' && x.title === name; }) }, p.from, p.until), past = all.filter(function (o) { return o.date < now; }), went = all.filter(function (o) { return attended(o.item, o.orig); }).length;
+    return { amount: p.amount, from: p.from, until: p.until, all: all.length, past: past.length, left: all.length - past.length, went: went, per: went ? Math.round(p.amount / went) : null, over: p.until < now, days: diffDays(now, p.until) };
+  }
+  /* 한 해 돌아보기. 직접 확인한 것만 센다: {went, clubs[], lines[], subs, saved} */
+  function yearBook(doc, y, now) {
+    var a = y + '-01-01', b = y + '-12-31', by = {}, lines = [], went = 0, saved = 0, cut = 0;
+    doc.items.forEach(function (it) {
+      if (it.kind === 'sub') {
+        if (it.cancelled && it.cancelled.slice(0, 4) === String(y) && it.cancelled <= now) { cut++; if (it.currency !== 'USD') saved += yearCost(it); else if (doc.usdKrw) saved += yearCost(it) * doc.usdKrw; }
+        return;
+      }
+      occ(it, a, b).forEach(function (o) {
+        if (o.date > now || !attended(it, o.orig)) return;
+        var c = by[it.title] || (by[it.title] = { title: it.title, type: it.type, item: it, went: 0, lines: 0, first: o.date, last: o.date });
+        c.went++; went++; if (o.date < c.first) c.first = o.date; if (o.date >= c.last) { c.last = o.date; c.item = it; }
+        if (it.got[o.orig]) { c.lines++; lines.push({ date: o.date, orig: o.orig, id: it.id, title: it.title, note: it.notes[o.orig] || '', text: it.got[o.orig] }); }
+      });
+    });
+    lines.sort(function (x, z) { return x.date < z.date ? 1 : -1; });
+    return { year: +y, went: went, clubs: Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, z) { return z.went - x.went || (x.title < z.title ? -1 : 1); }), lines: lines, cut: cut, saved: Math.round(saved) };
   }
   function yearCost(it) { return it.repeat === 'yearly' ? it.amount : it.amount * 12; }
 
@@ -275,7 +319,7 @@ var Core = (function () {
     var met = {}, went = 0, cut = 0, saved = { krw: 0, usd: 0 };
     month(doc, m).forEach(function (o) {
       if (o.kind !== 'meet' || o.date >= now) return;
-      var it = o.item, ok = it.went[o.orig] === true || (it.came && it.came[o.orig]);
+      var it = o.item, ok = attended(it, o.orig);
       if (!ok) return;
       went++; whoAt(it, o.orig).forEach(function (n) { met[n] = 1; });
     });
@@ -370,6 +414,8 @@ var Core = (function () {
     // 그런 줄이 있는 목록이면 다른 줄의 "헬스장 55,000 (1일)"도 금액이다
     var BARE = /(^|[^\d,.$₩])(\d{1,3},\d{3})(?=\s*(?:$|[(\/·]|매|월|\d{1,2}\s?일))/, KS = new RegExp(KNOWN_SUB.source + '[^\\n]*\\d,?\\d{3}\\s?원', 'i');
     if (KS.test(t) && t.indexOf('\n') > 0 && !/발신\]|누적|승인/.test(t)) t = t.split('\n').map(function (x) { return /\d\s?(?:원|달러|명|점|보|p)(?![가-힣])|[$₩]/i.test(x) ? x : x.replace(BARE, '$1$2원'); }).join('\n');
+    // "12/29 저녁 8시 강남, 1/5는 같은 시간 잠실": 앞에 적힌 시간을 그대로 옮겨 적고 줄을 나눈다. 앞 시간이 하나일 때만
+    t = t.replace(/^([^\n]*?((?:오전|오후|저녁|밤|아침|낮)?\s?\d{1,2}(?:시(?:\s?(?:반|\d{1,2}분))?|:\d{2}))[^\n]*?)(?:\s*[,.]\s*|\n)(\d{1,2}\s?(?:\/|월\s?)\s?\d{1,2}일?\s?(?:\([월화수목금토일]\))?)\s?(?:은|는|에는|엔)?\s?같은\s?시간(?:에)?(?=\s+[가-힣A-Za-z])/m, function (all, a, tm, d) { return (a.match(/\d{1,2}(?:시|:\d{2})/g) || []).length === 1 ? a + '\n' + d + ' ' + tm.trim() : all; });
     return t;
   }
   /* 갈지 말지 묻는 참석 투표는 날짜를 정하는 투표가 아니다 */
@@ -952,12 +998,71 @@ var Core = (function () {
     x.until = got; var p = parts(got), dd = new RegExp('(^|\\D)' + p[1] + '월 ' + p[2] + '일');
     x.notes = (x.notes || []).filter(function (q) { return q.f !== 'date' || !/마감|하나만 읽었/.test(q.t) || !dd.test(q.t); });
   }
+  /* 한 시즌 공지: "1회차 11월 14일 … 4회차 2월 13일"이나 "첫 모임 1월 9일, 매월 둘째 토요일, 총 4회".
+     모임 하나로 묶고 마지막 날과 한 번에 내는 돈까지 읽는다. 조금이라도 안 맞으면 null을 내고 원래 읽던 대로 읽는다. */
+  function season(text, nowISO) {
+    var T = normalize(text), day = (nowISO || today()).slice(0, 10), Y = +day.slice(0, 4), L = T.split('\n'), m;
+    if (T.length > 3000 || /취소|휴강|보강|변경|바뀌|바뀝|바뀐|연기|투표|후보|미정|미뤄/.test(T)) return null;
+    var DT = '(?:(20\\d{2})\\s?[년.\\/-]\\s?)?(\\d{1,2})\\s?(?:월\\s?|[\\/.-])\\s?(\\d{1,2})(?!\\d)\\s?일?(?:\\s?\\(?([월화수목금토일])(?:요일)?\\)?(?![가-힣]))?', NO = /(?:^|[^\d])(\d{1,2})\s?(?:회차|번째(?:\s?모임)?|회|차)(?!\s?(?:원|비))/;
+    function days(raw) { // 해를 안 적은 날짜들. 요일이 맞고, 차례대로이고, 마지막 날이 아직 안 지난 가장 이른 해
+      for (var y0 = Y - 1; y0 <= Y + 1; y0++) {
+        var y = y0, prev = '', out = [], ok = raw.every(function (d) {
+          if (d[1]) y = +d[1]; var v = +d[2] >= 1 && +d[2] <= 12 && +d[3] >= 1 && +d[3] <= dim(y, +d[2]) ? iso(y, +d[2], +d[3]) : null;
+          if (v && prev && v <= prev && !d[1]) { y++; v = +d[3] <= dim(y, +d[2]) ? iso(y, +d[2], +d[3]) : null; }
+          if (!v || prev && (v <= prev || diffDays(prev, v) > 100) || d[4] && WD[d[4]] !== dow(v)) return false;
+          prev = v; out.push(v); return true;
+        });
+        if (ok && prev >= day) return out;
+      }
+      return null;
+    }
+    var rows = [], rest = [], times = {}, dates = null, rep = null, MO = /(?:매월|매달)\s?(첫|둘|셋|넷|두|세|네|[1-4]|마지막)\s?(?:번?째)?\s?(?:주)?\s?([월화수목금토일])(?:요일)?|(매주|격주)\s?([월화수목금토일])(?:요일)?/;
+    L.forEach(function (x) {
+      var n = NO.exec(x), all = x.match(new RegExp(DT, 'g')) || [];
+      if (n && all.length === 1 && !/마감|까지\s?(?:제출|신청)|접수/.test(x)) { rows.push({ n: +n[1], d: new RegExp(DT).exec(x), rest: x.replace(NO, ' ').replace(new RegExp(DT), ' ').trim() }); return; }
+      rest.push(x);
+    });
+    var head = rest.join('\n'), rule = MO.exec(head);
+    if (rows.length >= 2) {
+      if (!rows.every(function (x, i) { return x.n === i + 1; })) return null;
+      rows.forEach(function (x) { times[(new RegExp(T_SRC).exec(x.rest) || [''])[0].replace(/\s/g, '')] = 1; }); if (Object.keys(times).length > 1) return null;
+      if (rows.some(function (x) { return /[가-힣A-Za-z]{2}/.test(x.rest.replace(new RegExp(T_SRC, 'g'), ' ')); })) return null; // 회차마다 주제나 장소가 다르면 하나씩 넣어야 안 잃는다
+      dates = days(rows.map(function (x) { return x.d; })); if (!dates) return null;
+      if (new RegExp(DT).test(head.replace(/[^\n]*(?:마감|까지|신청|접수|입금|제출)[^\n]*/g, ''))) return null; // 회차 밖에 다른 날이 있으면 섞지 않는다
+    } else {
+      var cnt = /(?:총|전체|모두)\s?(\d{1,2})\s?(?:회|번)|\(\s?(\d{1,2})\s?(?:회|번)\s?\)/.exec(T), st = new RegExp('(?:첫\\s?(?:번째\\s?)?(?:모임|날|수업|시간|회차)|시작일?|개강일?)\\s?(?:은|는|:)?\\s*' + DT).exec(T);
+      if (!cnt || !st || !rule || (T.match(new RegExp(DT, 'g')) || []).length !== 1) return null;
+      var one = days([st.slice(0)]), N = +(cnt[1] || cnt[2]); if (!one || N < 2 || N > 60) return null;
+      rep = rule[3] === '매주' ? 'weekly' : rule[3] === '격주' ? 'biweekly' : rule[1] === '마지막' ? 'monthlyLast' : 'monthlyNth';
+      if (WD[rule[4] || rule[2]] !== dow(one[0]) || rep === 'monthlyNth' && ({ 첫: 1, 둘: 2, 두: 2, 셋: 3, 세: 3, 넷: 4, 네: 4 }[rule[1]] || +rule[1]) !== Math.floor((+one[0].slice(8) - 1) / 7) + 1 || rep === 'monthlyLast' && lastOf(+one[0].slice(0, 4), +one[0].slice(5, 7), dow(one[0])) !== one[0]) return null;
+      dates = occ(tidy({ kind: 'meet', title: 'x', date: one[0], repeat: rep }), one[0], addDays(one[0], 400 + N * 31)).slice(0, N).map(function (o) { return o.date; });
+      rows = [{ rest: '' }]; head = head.replace(st[0], ' ').replace(cnt[0], ' ');
+    }
+    function gen(k) { return occ(tidy({ kind: 'meet', title: 'x', date: dates[0], repeat: k }), dates[0], dates[dates.length - 1]).map(function (o) { return o.date; }); }
+    var moves = {};
+    if (!rep) rep = ['monthlyNth', 'monthlyLast', 'biweekly', 'weekly', 'monthlyDate'].filter(function (k) { return gen(k).join() === dates.join(); })[0];
+    if (!rep) return null; // 들쭉날쭉한 날은 하나씩 넣는 쪽이 정확하다
+    // 한 번에 내는 돈: 멤버십, 시즌, 수강료처럼 전체 값이라고 적힌 줄에 금액이 하나일 때만
+    var pay = null, ML = head.split('\n').filter(function (x) { return /멤버십|시즌|수강료|이용료|등록비|전체\s?(?:회비|참가비|금액)|\d\s?회\s?(?:회비|참가비|금액)/.test(x) && scanMoney(x).length; });
+    if (ML.length === 1 && scanMoney(ML[0]).length === 1 && !/회당|1회|한\s?번에|매달|매월|월\s?회비|보증금|할인/.test(ML[0])) pay = scanMoney(ML[0])[0].v;
+    if (!pay && scanMoney(head).length) return null;
+    var body = head.split('\n').filter(function (x) { return !pay || x !== ML[0]; }).join('\n').replace(MO, ' ').replace(/(^|\n)\s*[,.·]+\s*/g, '$1');
+    var r = parseAll0(body + '\n일시: ' + iso.apply(null, parts(dates[0])).replace(/^(\d+)-(\d+)-(\d+)$/, '$1년 $2월 $3일') + ' ' + rows[0].rest, nowISO); // 첫날 하나짜리 공지로 바꿔 이름, 시간, 장소를 읽는다
+    if (r.items.length !== 1 || r.items[0].kind !== 'meet') return null;
+    var x = r.items[0]; x.date = dates[0]; x.repeat = rep; x.until = dates[dates.length - 1]; x.moves = moves;
+    trimItem(x); x.title = tidyName(T, x.title || '', rep).replace(/\s*(?:새\s?)?시즌(?:\s?\d+)?(?:\s?(?:안내|공지|일정))?$|\s새$/, ''); if (!x.title) return null;
+    x.ask = (x.ask || []).filter(function (a) { return a.f !== 'date' && a.f !== 'repeat' && a.f !== 'until' && a.f !== 'fee'; }); x.notes = (x.notes || []).filter(function (a) { return a.f !== 'date' && a.f !== 'repeat'; });
+    if (pay) x.pass = { amount: pay, from: dates[0], until: x.until };
+    x.type = typeOf(T) !== 'etc' && x.type === 'etc' ? typeOf(T) : x.type; r.season = dates.length; r.onlyOne = false; r.left = [];
+    return r;
+  }
   function parseAll(text, nowISO) {
     if (jsonish(text)) return { items: [], skip: 'json' };
+    var sn = season(text, nowISO); if (sn) return sn;
     var r = parseAll0(text, nowISO), T = normalize(text), day = (nowISO || today()).slice(0, 10);
     // "1/12 레슨은 휴강입니다"와 다른 날 모임이 한 글에 있으면 취소된 줄만 떼고 읽는다
     if (!r.items.length && r.skip === 'cancel') {
-      var CL = /취소|휴강|쉽니다|쉬어/, cl = T.split('\n').filter(function (x) { return CL.test(x); }), cd = evidence(cl.join('\n'), [], day).cand.date, rest = T.split('\n').filter(function (x) { return !CL.test(x); }).join('\n').trim();
+      var CL = /취소|휴강|쉽니다|쉬어/, TS = T.replace(/([.!?~])[ \t]+(?=\S)/g, '$1\n'), cl = TS.split('\n').filter(function (x) { return CL.test(x); }), cd = evidence(cl.join('\n'), [], day).cand.date, rest = T.split('\n').map(function (l) { return CL.test(l) ? l.replace(/([.!?~])[ \t]+(?=\S)/g, '$1\n').split('\n').filter(function (x) { return !CL.test(x); }).join(' ') : l; }).join('\n').trim();
       var q0 = cd.length && rest ? parseAll0(rest, nowISO) : r;
       if (q0.items.length && q0.items.every(function (x) { return x.title && x.date && (x.kind === 'sub' || x.time) && !cd.some(function (c) { return c.ok(x.date); }); })) { r = q0; r.left = (r.left || []).concat('cancel'); }
     }
@@ -2319,7 +2424,7 @@ var Core = (function () {
         if (d.length && !t.length && !m.length && d.every(function (c) { return /^\s?오늘/.test(T.slice(c.a, c.b)); })) d = [];
         var dOk = d.filter(function (c) { return has(c) || opts.some(c.ok); }), sub = dOk.length && (/마감|까지/.test(L) || !items.some(function (x) { return x.kind === 'meet'; }));
         var tOk = t.some(function (c) { return items.some(function (x) { return x.time && c.ok(x.time) || x.end && c.ok(x.end) || (x.ask || []).some(function (q) { return q.f === 'time'; }); }); });
-        var mOk = m.some(function (c) { return inWords(c) || items.some(function (x) { return c.ok(x.kind === 'sub' ? x.amount : x.fee || -1); }); });
+        var mOk = m.some(function (c) { return inWords(c) || items.some(function (x) { return c.ok(x.kind === 'sub' ? x.amount : x.fee || -1) || x.pass && c.ok(x.pass.amount); }); });
         if (d.length && !dOk.length && !(noDate && items.length === 1) || t.length && !tOk && !sub || m.length && !mOk) out.push({ ln: n, a: a, text: L.trim() });
       });
       return out;
@@ -2362,7 +2467,7 @@ var Core = (function () {
       function used(c, f, w) {
         if (inWords(c)) return true;
         if (f === 'date' && meets.some(function (x) { return x.repeat && x.repeat !== 'none'; }) && /^[^\n.,!?\d]{0,22}(?:쉽니다|쉬어요|쉬어\s?갑|휴강|휴무|쉴게)/.test(w.post)) return meets.some(function (x) { return (x.skips || []).some(c.ok); }); // 쉬는 날은 정말 뺐을 때만 읽은 것이다
-        if (f === 'amount') return items.some(function (x) { return c.ok(x.kind === 'sub' ? x.amount === null || x.amount === undefined ? -1 : x.amount : x.fee || -1) || x.raise && c.ok(x.raise.was); });
+        if (f === 'amount') return items.some(function (x) { return c.ok(x.kind === 'sub' ? x.amount === null || x.amount === undefined ? -1 : x.amount : x.fee || -1) || x.pass && c.ok(x.pass.amount) || x.raise && c.ok(x.raise.was); });
         if (f === 'time') return meets.some(function (x) { return x.time && c.ok(x.time) || x.end && c.ok(x.end); });
         if ((tillish.test(w.post) || tillPre.test(w.pre)) && meets.some(function (x) { return x.repeat && x.repeat !== 'none'; })) return items.some(function (x) { return [x.date, x.until, x.prepDue, x.trialEnds].some(function (v) { return validDate(v) && c.ok(v); }); });
         return has(c);
@@ -2385,10 +2490,13 @@ var Core = (function () {
   }
   /* 화면이 자주 틀리는 글인가. 그렇다면 왜 Claude에게 먼저 권하는지 한 줄로, 아니면 ''. sure: 이미 있는 일정에서 한 칸만 바뀐 것이 분명하다 */
   function hard(text, r, now, sure) {
-    var its = r.items || []; if (!its.length) return '';
-    var T = normalize(text), ev = evidence(T, its, now), n = 0, seen = {}, x0 = its[0], lost = ev.unread.length + ev.missed.length, meets = its.some(function (x) { return x.kind === 'meet'; }), END = ' Claude가 더 잘 읽어요';
+    var its = r.items || []; if (!its.length || r.season) return '';
+    var T = normalize(text), ev = evidence(T, its, now), n = 0, seen = {}, x0 = its[0], lost = ev.unread.length + ev.missed.length, meets = its.some(function (x) { return x.kind === 'meet'; }), END = ' Claude에게 맡기는 편이 정확해요';
     // 바뀌기 전과 뒤가 이름표나 화살표로 갈라져 있고 남은 것이 없으면 화면도 잘 읽는다
     if (its.length === 1 && x0.was && x0.repeat === 'none' && x0.title && x0.date && x0.time && !(x0.ask || []).length && !(x0.check || []).length && !lost && /(?:변경|바뀌기)\s?(?:전|후)\s?[:：]|->|→|에서[^\n.]{1,24}로\s/.test(T)) sure = true;
+    // "1/12는 쉽니다" 한 문장만 따로 있고 나머지를 빠짐없이 읽었으면 바로 보여 준다
+    var RS = T.replace(new RegExp('(^|[.!?~\\n])\\s*' + D_SRC + '\\s?(?:은|는|엔|에는)\\s?(?:한\\s?번\\s?)?(?:쉽니다|쉬어요|쉬어\\s?갑니다)[.!~]*(?=\\s|$)', 'g'), '$1');
+    if (RS !== T && its.length === 1 && x0.kind === 'meet' && x0.repeat === 'none' && x0.title && x0.date && x0.time && !(x0.ask || []).length && !(x0.check || []).length && !hard(RS, { items: its, left: [] }, now)) return '';
     if (!sure && meets && (its.some(function (x) { return x.changed; }) || CHANGED.test(T) || (r.left || []).indexOf('cancel') >= 0 || /휴강|보강/.test(T))) return (its.some(function (x) { return x.changed; }) || CHANGED.test(T) || /취소|보강/.test(T) ? '바뀐 것을 알리는 글이라' : '쉬는 날이 적혀 있어') + END;
     if (its.some(function (x) { return x.kind === 'sub' && (x.raise || (x.ask || []).some(function (a) { return a.f === 'amount' && (a.opts || []).length > 1; })); }) || its.some(function (x) { return x.kind === 'sub'; }) && (/인상|인하|조정|오릅|올라|올랐/.test(T) || scanMoney(T).some(function (x) { return oldPrice(T, x.e); }))) return '금액이 둘 이상 적혀 있어' + END;
     if (meets && !(lost === 0 && its.length > 1) && /(?:\d+|한|두|세|네|다섯|여섯)\s?(?:주|개월|달|회|번)\s?(?:동안|간|과정|만\s|진행|코스)|총\s?\d+\s?(?:회|번|주)|\d+\s?주\s?(?:차\s)?(?:수업|프로그램)|(?:말|초|중순|봄|여름|가을|겨울|방학)\s?까지/.test(T)) return '언제까지 하는지 말로 적혀 있어' + END;
@@ -2449,6 +2557,12 @@ var Core = (function () {
       if (o.kind === 'meet' && o.date === addDays(now, 1)) out.push({ p: 5, key: 'tom:' + it.id + ':' + o.orig, kind: 'meet', id: it.id, orig: o.orig, text: '내일 ' + (o.time ? korT(o.time) + ' ' : '') + it.title + (it.prep ? ' · ' + it.prep : '') });
       if (o.kind === 'pay' && !o.free && unused(it) < 2) out.push({ p: 6, key: 'pay:' + it.id + ':' + o.date, kind: 'sub', id: it.id, text: dayWord(now, o.date) + ' ' + it.title + ' ' + money(o.amount, it.currency) + ' 나가요' });
     });
+    passes(doc).forEach(function (p) { // 멤버십이 끝나기 두 주 전부터, 이어 갈지 정할 때
+      var n = diffDays(now, p.until), it = p.items[p.items.length - 1];
+      if (n >= 0 && n <= 14) out.push({ p: 1.5, key: 'pass:' + it.id + ':' + p.until, kind: 'meet', id: it.id, text: it.title + ' 멤버십이 ' + dayWord(now, p.until) + ' 끝나요. 이어 갈까요?' });
+    });
+    var ago = range(doc, addDays(now, -5), addDays(now, -1)).reverse().filter(function (o) { return o.kind === 'meet' && !(o.item.host && o.item.with.length) && o.item.went[o.orig] !== false && !o.item.got[o.orig]; })[0]; // 가장 가까운 하나만 묻는다
+    if (ago) out.push({ p: 4.5, key: 'got:' + ago.item.id + ':' + ago.orig, kind: 'meet', id: ago.item.id, orig: ago.orig, text: dayWord(now, ago.date) + ' ' + ago.item.title + ', 한 줄 남겨 둘까요?' });
     // 이번 달에 썼는지 아직 답하지 않은 구독 (결제일이 일주일 안이거나 지났을 때)
     doc.items.forEach(function (it) {
       if (!active(it, now) || it.used[m] !== undefined || (it.trialEnds && it.trialEnds >= now)) return;
@@ -2654,6 +2768,7 @@ var Core = (function () {
       return o;
     }) };
     if (doc.usdKrw) d.usdKrw = doc.usdKrw;
+    if (doc.wish && doc.wish.length) d.wish = doc.wish;
     if (doc.people && Object.keys(doc.people).length) d.people = doc.people;
     return d;
   }
@@ -2735,7 +2850,25 @@ var Core = (function () {
     return M;
   }
 
+  /* Claude나 ChatGPT가 만들어 준 주소. 누르면 바로 넣기 화면이 열린다.
+     한 건은 칸을 ~로, 여러 건은 ;로 나눈다. 빈칸은 _로 적는다.
+     meet~이름~2027-01-09~15:00~장소~monthlyNth   sub~이름~2027-01-05~17000~monthly */
+  function readLink(s) {
+    try { s = decodeURIComponent(String(s).replace(/%(?![0-9A-Fa-f]{2})/g, '%25')); } catch (e) { return null; }
+    var bad = 0, items = [];
+    s.split(';').slice(0, 40).forEach(function (one) {
+      if (!one.trim()) return;
+      var f = one.split('~').map(function (x) { return x.replace(/_/g, ' ').trim(); }), o = null;
+      if (f[0] === 'meet') o = { kind: 'meet', title: f[1], type: typeOf(f[1] || ''), date: f[2], time: /^\d{4}$/.test(f[3] || '') ? f[3].slice(0, 2) + ':' + f[3].slice(2) : f[3] || null, place: f[4] || '', repeat: f[5] || 'none' };
+      else if (f[0] === 'sub' && /^\d+(\.\d+)?(USD)?$/.test(f[3] || '')) o = { kind: 'sub', title: f[1], date: f[2], amount: parseFloat(f[3]), currency: /USD$/.test(f[3]) ? 'USD' : 'KRW', repeat: f[4] || 'monthly' };
+      if (o && (o.kind === 'meet' && (MEET_REPEATS.indexOf(o.repeat) < 0 || o.time && !validTime(o.time)) || o.kind === 'sub' && SUB_REPEATS.indexOf(o.repeat) < 0)) o = null; // 모르는 말이면 짐작해 넣지 않는다
+      o = o && tidy(o); if (o) { o.id = 'l' + hash([o.kind, o.title, o.date, o.time || ''].join('|')).toString(36); items.push(o); } else bad++;
+    });
+    return items.length ? { doc: { v: 1, items: items }, bad: bad } : null;
+  }
+
   return {
+    readLink: readLink, passes: passes, passUse: passUse, attended: attended, yearBook: yearBook,
     DOW: DOW, pad2: pad2, iso: iso, parts: parts, addDays: addDays, diffDays: diffDays, dow: dow, dim: dim, ym: ym, shiftYM: shiftYM, today: today, validDate: validDate, validTime: validTime, nthOf: nthOf, lastOf: lastOf,
     tidy: tidy, readDoc: readDoc, mergeItems: mergeItems, clone: clone, uid: uid, isObj: isObj, cleanNames: cleanNames,
     occ: occ, range: range, month: month, nextOf: nextOf, isOrig: isOrig, sortOcc: sortOcc,
