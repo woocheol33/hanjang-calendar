@@ -3178,7 +3178,7 @@ var Core = (function () {
     return M;
   }
 
-  /* Claude나 ChatGPT가 만들어 준 주소. 누르면 바로 넣기 화면이 열린다.
+  /* Claude가 만들어 준 주소. 누르면 바로 넣기 화면이 열린다.
      한 건은 칸을 ~로, 여러 건은 ;로 나눈다. 빈칸은 _로 적는다.
      meet~이름~2027-01-09~15:00~장소~monthlyNth   sub~이름~2027-01-05~17000~monthly */
   function readLink(s) {

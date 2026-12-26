@@ -146,7 +146,17 @@ class Built(unittest.TestCase):
             # 글을 주소에 싣지 않고, 새 탭으로만 연다
             self.assertEqual(re.findall(r"https://claude\.ai[^'\"\s]*", t), ["https://claude.ai/new"])
             self.assertIn("href:AIS.claude.url,target:'_blank',rel:'noopener noreferrer'", t)
-        self.assertEqual(re.findall(r"https://chatgpt\.com[^'\"\s]*", t), ["https://chatgpt.com/"])
+        self.assertEqual(re.findall(r"https://chatgpt\.com[^'\"\s]*", t), [], "답을 확인하지 못한 길은 두지 않는다")
+
+    def test_link_preview(self):
+        t = self.site.read_text(encoding="utf-8")
+        self.assertIn('property="og:image" content="https://woocheol33.github.io/hanjang-calendar/og.png"', t)
+        for k in ("og:title", "og:description", "og:url", "twitter:card"):
+            self.assertIn(f'"{k}"', t)
+        png = (ROOT / "docs/og.png").read_bytes()
+        self.assertEqual((int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")), (1200, 630))
+        self.assertLess(len(png), 600_000)
+        self.assertNotIn("og:image", self.asset.read_text(encoding="utf-8"))  # 내려받아 쓰는 달력은 바깥 주소를 부르지 않는다
 
     def test_site_is_installable(self):
         t = self.site.read_text(encoding="utf-8")

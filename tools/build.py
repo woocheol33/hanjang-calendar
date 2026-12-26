@@ -13,7 +13,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 # 주소로 여는 달력은 자기 주소 말고는 아무 데도 요청을 보내지 못하게 브라우저에도 못 박아 둔다
 CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
-PWA = f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n' + '<meta name="hanjang-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-192.png">'
+# 주소를 붙였을 때 뜨는 미리보기. 그림은 tools/og.html을 1200x630으로 찍은 것이다
+HOME = "https://woocheol33.github.io/hanjang-calendar/"
+OG = {"type": "website", "url": HOME, "title": "한장달력: 모임 가는 날, 구독료 나가는 날을 한 장에", "description": "단톡방 공지나 결제 문자를 붙이면 알아서 들어갑니다. 가입도 설치도 없어요.", "image": HOME + "og.png", "image:width": "1200", "image:height": "630", "image:alt": "한장달력 화면과 공지를 형광펜으로 읽은 모습", "locale": "ko_KR"}
+PWA = f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n' + '<meta name="hanjang-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="icon" href="icon-192.png">\n' + ''.join(f'<meta property="og:{k}" content="{v}">\n' for k, v in OG.items()) + '<meta name="twitter:card" content="summary_large_image">'
 
 
 # 글자열, 정규식, 설명은 통째로 집어 그대로 두고, 그 밖에서 부호 옆 빈칸과 ; { , ( 뒤의 줄바꿈만 뺀다

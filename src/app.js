@@ -208,7 +208,17 @@
     if (t.usd && !t.krw) return { main: C.usd(t.usd).slice(1), unit: '', pre: '$', plus: '' };
     return { main: Math.round(t.krw).toLocaleString('en-US'), unit: '원', plus: t.usd ? '+ ' + C.usd(t.usd) : '' };
   }
-  function heroMode() { return S.prefs.hero || (S.doc.items.some(function (x) { return x.kind === 'sub'; }) ? 'money' : 'meet'); } // 구독이 없으면 0원 대신 모임 수
+  function heroMode() { return S.doc.items.some(function (x) { return x.kind === 'meet'; }) ? S.prefs.hero || 'meet' : 'money'; } // 약속이 먼저. 모임이 하나도 없을 때만 나갈 돈을 크게 보여 준다
+  function nextMeet() { // 아직 시작하지 않은 가장 가까운 모임
+    var now = nowDate(), t = nowTime();
+    return C.range({ items: S.doc.items.filter(function (x) { return x.kind === 'meet'; }) }, now, C.addDays(now, 400)).filter(function (o) { return o.date > now || !o.time || o.time >= t; })[0] || null;
+  }
+  function seasonLine(it) { // 이번 시즌 몇 번 가운데 몇 번 나갔는지. 멤버십을 적지 않았으면 올해 나간 횟수
+    var now = nowDate(), live = function (x) { var u = C.passUse(S.doc, x, now); return u && !u.over && u.from <= now ? u : null; }, use = it && live(it), of = it;
+    if (!use) S.doc.items.some(function (x) { of = x; return x.kind === 'meet' && (use = live(x)); });
+    if (use) return of.title + ' 이번 시즌 ' + use.all + '번 중 ' + use.went + '번 나갔어요';
+    var y = C.yearBook(S.doc, +now.slice(0, 4), now).went; return y ? '올해 모임에 ' + y + '번 나갔어요' : '';
+  }
   function heroData() {
     var now = nowDate(), cur = C.ym(now), v = S.view, mo = +v.slice(5) + '월';
     var occ = C.month(S.doc, v), meets = occ.filter(function (o) { return o.kind === 'meet'; });
@@ -224,16 +234,17 @@
     document.body.classList.toggle('blank', !S.doc.items.length);
     if (!S.doc.items.length) { // 아직 아무것도 없을 때는 숫자 대신 이 달력이 해 주는 일을 먼저 보여 준다
       clear(el); heroPrev = '';
-      el.appendChild(h('div', { class: 'hero-say' }, h('span', { text: '구독료 나가는 날' }), h('span', { text: '모임 가는 날' })));
+      el.appendChild(h('div', { class: 'hero-say' }, h('span', { text: '모임 가는 날' }), h('span', { text: '구독료 나가는 날' })));
       el.appendChild(h('div', { class: 'hero-cap', text: '모임 공지나 결제 문자를 붙여 넣으면 한 장에 모여요.' }));
-      el.setAttribute('aria-label', '구독료 나가는 날, 모임 가는 날. 누르면 모임이나 구독을 넣습니다.');
+      el.setAttribute('aria-label', '모임 가는 날, 구독료 나가는 날. 누르면 모임이나 구독을 넣습니다.');
       return;
     }
-    var d = heroData(), mode = heroMode();
-    var parts = mode === 'money' ? d.money : { main: String(d.meets), unit: '번', plus: '' };
+    var d = heroData(), mode = heroMode(), nx = mode === 'meet' && S.view === C.ym(nowDate()) ? nextMeet() : null, far = nx ? C.diffDays(nowDate(), nx.date) : 0;
+    var parts = mode === 'money' ? d.money : nx ? far > 1 ? { main: String(far), unit: '일 뒤', plus: '' } : { main: far ? '내일' : '오늘', unit: '', plus: '', word: true } : { main: String(d.meets), unit: '번', plus: '' };
     var text = (parts.pre || '') + parts.main, old = heroPrev;
     clear(el);
-    var num = h('div', { class: 'hero-num num' + (text.length + (parts.plus ? parts.plus.length : 0) > 9 ? ' long' : '') });
+    if (S.doc.example) el.appendChild(h('div', { class: 'hero-what', text: '모임 가는 날, 구독료 나가는 날을 한 장에' })); // 처음 온 사람에게 무엇을 하는 달력인지 먼저 말한다
+    var num = h('div', { class: 'hero-num num' + (parts.word ? ' word' : '') + (text.length + (parts.plus ? parts.plus.length : 0) > 9 ? ' long' : '') });
     var i, off = old.length - text.length;
     for (i = 0; i < text.length; i++) {
       var ch = text.charAt(i), was = old.charAt(i + off);
@@ -247,13 +258,15 @@
     if (parts.plus) num.appendChild(h('span', { class: 'plus', text: parts.plus }));
     heroPrev = text;
     el.appendChild(num);
-    var capT = mode === 'money' ? d.capMoney + (d.meets && !d.past ? '\u00a0· 모임 ' + d.meets + '번' : '') : d.capMeet, ex0 = S.doc.example ? '예시\u00a0· ' : '', cap = h('div', { class: 'hero-cap' + (animate && capT !== capPrev ? ' turn' : '') }, h('span', { text: ex0 + capT }), icon('swap'));
+    var pay = d.money.main === '0' && !d.money.plus ? '' : (d.past ? '나간 돈 ' : '나갈 돈 ') + d.moneyText;
+    var capT = mode === 'money' ? d.capMoney + (d.meets && !d.past ? '\u00a0· 모임 ' + d.meets + '번' : '') : nx ? meetName(nx.item, C.whoAt(nx.item, nx.orig)) + (far > 1 ? '\u00a0· ' + shortDate(nx.date) : '') + (nx.time ? (far > 1 ? ' ' : '\u00a0· ') + C.korT(nx.time) : '') : d.capMeet;
+    var cap = h('div', { class: 'hero-cap' + (animate && capT !== capPrev ? ' turn' : '') }, nx ? h('b', { text: '다음 약속' }) : null, h('span', { text: capT }));
     capPrev = capT;
     el.appendChild(cap);
     var line = d.past ? recapLine(S.view) : mode === 'money' && d.rate ? '1달러 ' + Math.round(d.rate).toLocaleString('en-US') + '원으로 셈했어요' : mode === 'money' && d.fee ? '회비 ' + C.won(d.fee) + ' 포함' : '';
-    if (S.doc.example) line = '구독료 나가는 날, 모임 가는 날을 한 장에 모아요'; // 처음 온 사람에게 무엇을 하는 달력인지 말한다
-    el.appendChild(h('div', { class: 'hero-sub' + (S.doc.example ? ' what' : '') + (animate ? ' turn' : ''), text: line })); // 비어 있어도 자리는 지켜 달력이 오르내리지 않게 한다
-    el.setAttribute('aria-label', (S.doc.example ? line + '. 예시. ' : '') + (mode === 'money' ? d.capMoney + ' ' + d.moneyText : d.capMeet + ' ' + d.meets + '번') + '. 누르면 ' + (mode === 'money' ? '모임 수' : '나갈 돈') + '로 바뀝니다.');
+    var two = mode === 'money' ? [line] : [nx ? seasonLine(nx.item) : line, pay && (S.doc.example ? '예시예요. ' : '') + (nx ? '이번 달 ' : '') + pay];
+    el.appendChild(h('div', { class: 'hero-sub' + (nx ? ' two' : '') + (animate ? ' turn' : '') }, two.map(function (x) { return x ? h('div', { text: x }) : null; }))); // 비어 있어도 자리는 지켜 달력이 오르내리지 않게 한다
+    el.setAttribute('aria-label', (S.doc.example ? '모임 가는 날, 구독료 나가는 날을 한 장에 모으는 달력. 지금은 예시. ' : '') + (mode === 'money' ? d.capMoney + ' ' + d.moneyText : nx ? '다음 약속 ' + parts.main + parts.unit + ', ' + [capT].concat(two).filter(Boolean).join('. ') : d.capMeet + ' ' + d.meets + '번') + '. 누르면 ' + (mode === 'money' ? '약속' : '나갈 돈') + '으로 바뀝니다.');
   }
   function wentCount(m) { return C.month(S.doc, m).filter(function (o) { return o.kind === 'meet' && (o.item.went[o.orig] === true || (o.item.came && o.item.came[o.orig])); }).length; }
   function recapLine(m) {
@@ -351,7 +364,19 @@
     return thingsNow().filter(function (t) { return t.kind !== 'person' && !/^(today|tom):/.test(t.key); });
   }
   /* 빈 달력에서 바로 고르는 스티커. 누르면 이름이 적힌 채로 넣기 창이 열린다 */
-  var STARTERS = '넷플릭스 유튜브 스포티파이 클로드 독서모임/book 러닝크루/run 스터디/study 영화 모임/etc'.split(' ').map(function (s) { s = s.split('/'); return { kind: s[1] ? 'meet' : 'sub', title: s[0].replace(' ', ' '), type: s[1] }; });
+  var STARTERS = '독서모임/book 러닝크루/run 스터디/study 영화 모임/etc 넷플릭스 유튜브 스포티파이 클로드'.split(' ').map(function (s) { s = s.split('/'); return { kind: s[1] ? 'meet' : 'sub', title: s[0].replace(' ', ' '), type: s[1] }; });
+  function sample() { // 붙여 볼 공지. 날짜는 늘 다가오는 토요일이다
+    var p = C.parts(C.addDays(nowDate(), 14 - (C.dow(nowDate()) + 1) % 7));
+    return '[독서모임] ' + p[1] + '월 ' + p[2] + '일(토) 오후 3시, 장소는 동네 책방 2층. 책 읽고 독후감 써 오세요';
+  }
+  function trySample() { openAdd({ text: sample() }); }
+  function pasteCard() { // 형광펜은 따로 그린 것이 아니라 정말로 읽은 자리다
+    var t = sample(), at = 0, box = h('span', { class: 'try-t' }), put = function (z) { if (z > at) box.appendChild(h('span', { text: t.slice(at, z) })); };
+    C.evidence(t, C.parseAll(t, nowDate() + 'T12:00:00+09:00').items, nowDate()).marks.forEach(function (m) { put(m.a); box.appendChild(h('mark', { class: 'hl-' + m.f, text: t.slice(m.a, m.b) })); at = m.b; });
+    put(t.length);
+    return h('button', { class: 'card try', type: 'button', onclick: trySample },
+      h('span', { class: 'try-h' }, h('b', { text: '붙이면 이렇게 읽어요' }), h('span', { class: 'try-go' }, '해 보기', icon('right'))), box);
+  }
   function renderSlip() {
     var box = clear($('slip-box')), list = shownThings();
     if (wideQ.matches && S.doc.items.length) box = h('div'); // 넓은 화면에서는 오른쪽 맨 위에 둔다
@@ -361,8 +386,10 @@
       box.appendChild(h('div', { class: 'sec-h things-h' }, h('h2', { text: '뭐부터 넣을까요?' })));
       box.appendChild(h('div', { class: 'card starter' }, STARTERS.map(tile)));
       box.appendChild(h('div', { class: 'first' }, h('button', { class: 'st-ex', type: 'button', text: '예시로 먼저 둘러보기', onclick: loadExample })));
+      box.appendChild(h('p', { class: 'foot tiny', text: '서비스 이름은 각 회사의 상표예요. 그 회사들과는 관계가 없어요.' }));
       return;
     }
+    if (S.doc.example && S.view === C.ym(nowDate())) box.appendChild(pasteCard());
     if (!list.length || S.view !== C.ym(nowDate())) return; // 다른 달을 볼 때는 그 달 일정이 먼저
     box.appendChild(h('div', { class: 'sec-h things-h' }, h('h2', { text: '챙길 것' })));
     var card = h('div', { class: 'card things' }), n = showThings ? list.length : Math.min(2, list.length);
@@ -1844,9 +1871,9 @@
   }
   function incoming() { // 주소에 담겨 온 달력이나 모임
     var tm = /^#t=(.+)$/.exec(location.hash || '');
-    if (tm) { // Claude나 ChatGPT가 만들어 준 링크. 넣기 전에 늘 보여 준다
+    if (tm) { // Claude가 만들어 준 링크. 넣기 전에 늘 보여 준다
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      var got = C.readLink(tm[1]); if (!got) { toast('링크에 담긴 일정을 읽지 못했어요. 답을 복사해 ‘넣기’에 붙여 주세요.'); return; }
+      var got = C.readLink(tm[1]); if (!got) { toast('링크에 담긴 일정을 읽지 못했어요. 답을 복사해 ‘붙여 넣기’에 붙여 주세요.'); return; }
       closeAll();
       var s2 = openAdd({ text: JSON.stringify(got.doc), hideText: true, noReplace: true }, 'import'); s2.title.textContent = 'AI가 정리한 일정';
       var t2 = s2.body.querySelector('.ta'); if (t2) { t2.hidden = true; var b2 = s2.body.querySelector('.textbtns'); if (b2) b2.hidden = true; }
@@ -1936,7 +1963,7 @@
   }
   var SHAPE = '{"v":1,"items":[\n{"id":"m-dokseo","kind":"meet","title":"독서모임","type":"book","date":"2027-01-09","time":"15:00","end":"18:00","place":"강남","repeat":"monthlyNth","prep":"책 읽기","fee":null},\n{"id":"s-video","kind":"sub","title":"넷플릭스","amount":17000,"currency":"KRW","date":"2027-01-05","repeat":"monthly","trialEnds":null}\n]}\n\ntype: book 독서, run 운동, study 공부, meal 밥, talk 이야기 모임, etc 그 밖\n모임의 repeat: none, weekly, biweekly, monthlyDate 같은 날짜, monthlyNth 같은 째 주 같은 요일, monthlyLast 마지막 주 같은 요일\n구독의 repeat: monthly, yearly';
   function bringPrompt() {
-    return '제 구글 캘린더에서 앞으로 석 달 일정을 보고, 한장달력에 넣을 것만 골라 주세요.\n\n- 고를 것: 독서모임, 운동 모임, 스터디, 동호회처럼 반복하는 모임과 구독 결제일.\n- 뺄 것: 회사 회의, 병원, 개인 약속, 설명에 "한장달력"이 적힌 일정.\n- 모르는 금액이나 시간은 지어내지 말고 저에게 물어봐 주세요.\n- 아래 모양의 JSON을 코드 칸 하나에 담아 주세요. 제가 한장달력의 ‘넣기’에 붙여 넣겠습니다.\n\n' + SHAPE;
+    return '제 구글 캘린더에서 앞으로 석 달 일정을 보고, 한장달력에 넣을 것만 골라 주세요.\n\n- 고를 것: 독서모임, 운동 모임, 스터디, 동호회처럼 반복하는 모임과 구독 결제일.\n- 뺄 것: 회사 회의, 병원, 개인 약속, 설명에 "한장달력"이 적힌 일정.\n- 모르는 금액이나 시간은 지어내지 말고 저에게 물어봐 주세요.\n- 아래 모양의 JSON을 코드 칸 하나에 담아 주세요. 제가 한장달력의 ‘붙여 넣기’에 붙여 넣겠습니다.\n\n' + SHAPE;
   }
   function openGoogle(only, from) {
     var sh = openSheet('구글 캘린더', from ? { from: from } : {});
@@ -1968,11 +1995,11 @@
           h('p', { class: 'hint', text: '파일은 컴퓨터에서 구글 캘린더 설정의 ‘가져오기’로 넣어요.' })));
       }
       b.appendChild(h('div', { class: 'box' }, h('h3', { text: '구글에서 가져오기' }), h('p', { text: '구글 캘린더에 이미 적어 둔 모임을 Claude가 골라 줘요.' }),
-        h('button', { class: 'btn sm light', type: 'button', text: '가져올 때 쓸 글 복사', onclick: function () { copy(bringPrompt(), '복사했어요. Claude의 답을 ‘넣기’에 붙여 넣으세요.', '가져올 때 쓸 글'); } })));
+        h('button', { class: 'btn sm light', type: 'button', text: '가져올 때 쓸 글 복사', onclick: function () { copy(bringPrompt(), '복사했어요. Claude의 답을 ‘붙여 넣기’에 붙여 넣으세요.', '가져올 때 쓸 글'); } })));
     }
     draw();
   }
-  var AIS = { claude: { name: 'Claude', to: 'Claude로', url: 'https://claude.ai/new' }, gpt: { name: 'ChatGPT', to: 'ChatGPT로', url: 'https://chatgpt.com/' } };
+  var AIS = { claude: { name: 'Claude', to: 'Claude로', url: 'https://claude.ai/new' } };
   var HOME = 'https://woocheol33.github.io/hanjang-calendar/', PREFILL = 7500; // 주소가 이보다 길면 중간에 잘릴 수 있어 복사만 한다
   function linkRule() {
     return '새로 넣을 모임이나 구독이 있으면 답 끝에 누를 수 있는 링크 하나를 [한장달력에 넣기](주소) 모양으로 주세요. 주소는 아래 규칙대로 만들어 주세요.\n' +
@@ -1996,9 +2023,9 @@
     return out.join('\n');
   }
   function openClaude(start) {
-    var ai = AIS[S.prefs.ai] ? S.prefs.ai : 'claude', topic = '', y = +nowDate().slice(0, 4), mine = mineDoc();
-    var sh = openSheet('AI에게 말하기'), b = sh.body;
-    var ta = h('textarea', { class: 'ta say', 'aria-label': 'AI에게 할 말', placeholder: '토요일 세 시 강남 독서모임 넣어 줘' }), next = h('p', { class: 'hint', role: 'status', hidden: true });
+    var ai = 'claude', topic = '', y = +nowDate().slice(0, 4), mine = mineDoc();
+    var sh = openSheet('Claude에게 말하기'), b = sh.body;
+    var ta = h('textarea', { class: 'ta say', 'aria-label': 'Claude에게 할 말', placeholder: '토요일 세 시 강남 독서모임 넣어 줘' }), next = h('p', { class: 'hint', role: 'status', hidden: true });
     var SAY = {
       cut: ['끊을 구독 골라 줘', '제 구독을 보고 끊을 만한 것을 골라 주세요. 안 쓴 달이 많은 것부터 보고, 1년이면 얼마가 나가는지도 알려 주세요.'],
       prep: ['모임 준비 챙겨 줘', '다가오는 모임을 날짜순으로 보고, 준비할 것을 언제까지 하면 좋을지 짧게 정리해 주세요. 서로 겹치는 모임이 있으면 먼저 알려 주세요.'],
@@ -2009,10 +2036,9 @@
       return said + '\n\n오늘은 ' + C.korD(nowDate()) + '(' + nowDate() + ')입니다.' + (list ? '\n\n제 한장달력\n' + list : '') + '\n\n' + linkRule();
     }
     var ideas = h('div', { class: 'ideas' }, ['cut', 'prep', 'plan'].map(function (k) { return h('button', { class: 'idea', type: 'button', text: SAY[k][0], onclick: function () { var cur = ta.value.trim(), canned = Object.keys(SAY).some(function (x) { return SAY[x][1] === cur; }); topic = k; ta.value = cur && !canned && cur.indexOf(SAY[k][1]) < 0 ? cur + '\n\n' + SAY[k][1] : canned || !cur ? SAY[k][1] : cur; fitTa(ta); see(); } }); }));
-    var pick = h('div', { class: 'seg ai-seg', role: 'group', 'aria-label': '어느 AI로 갈까요' }), go = h('div', { class: 'ai-go' });
+    var go = h('div', { class: 'ai-go' });
     function draw() {
-      clear(pick); clear(go);
-      Object.keys(AIS).forEach(function (k) { pick.appendChild(h('button', { type: 'button', 'aria-pressed': String(ai === k), text: AIS[k].name, onclick: function () { ai = S.prefs.ai = k; savePrefs(); next.hidden = true; draw(); } })); });
+      clear(go);
       var a = h('a', { class: 'btn go-claude', href: AIS[ai].url, target: '_blank', rel: 'noopener noreferrer', text: AIS[ai].to + ' 가기' });
       a.addEventListener('click', function (e) {
         var t = textOf(), q = AIS[ai].url + '?q=' + encodeURIComponent(t), fits = q.length <= PREFILL, ok = copySync(t);
@@ -2027,7 +2053,7 @@
     function see() { if (!full.hidden) full.textContent = textOf(); }
     ta.addEventListener('input', see);
     draw();
-    add(b, [ta, ideas, pick, go, next, h('p', { class: 'hint', text: (mine.items.length ? '적은 말과 내 달력을 간추린 글이 그 AI로 가요. ' : '적은 말만 그 AI로 가요. ') + 'AI가 준 ‘한장달력에 넣기’ 링크를 누르면 여기로 돌아와요.' }), seeB, full,
+    add(b, [ta, ideas, go, next, h('p', { class: 'hint', text: (mine.items.length ? '적은 말과 내 달력을 간추린 글이 Claude로 가요. ' : '적은 말만 Claude로 가요. ') + '글이 주소에 실려서 브라우저 방문 기록에도 남아요. Claude가 준 ‘한장달력에 넣기’ 링크를 누르면 여기로 돌아와요.' }), seeB, full,
       h('button', { class: 'also', type: 'button', text: '받은 답을 직접 붙이기', onclick: function () { closeAll(); openAdd({ answer: true }); } })]);
     if (SAY[start]) { topic = start; ta.value = SAY[start][1]; setTimeout(function () { fitTa(ta); }, 0); }
   }
@@ -2073,7 +2099,7 @@
         else { wipe.setAttribute('data-sure', '1'); wipe.textContent = '정말 비울까요? 한 번 더 누르면 비워요'; }
       } });
       danger.appendChild(wipe); b.appendChild(danger);
-      b.appendChild(h('div', { class: 'set' }, h('h3', { text: '밖으로 나가는 글' }), h('p', { text: '‘AI에게 말하기’나 ‘Claude에게 읽히기’를 누르면 화면에 보이는 글이 그 회사로 가고, ‘구글 캘린더로 보내기’를 누르면 그 일정이 구글로 가요. 그 밖에는 아무 데도 보내지 않아요. 구글 계정에 로그인하거나 권한을 달라고 하지도 않아요.' })));
+      b.appendChild(h('div', { class: 'set' }, h('h3', { text: '밖으로 나가는 글' }), h('p', { text: '‘Claude에게 말하기’나 ‘Claude에게 읽히기’를 누르면 화면에 보이는 글이 그 회사로 가고, ‘구글 캘린더로 보내기’를 누르면 그 일정이 구글로 가요. 그 밖에는 아무 데도 보내지 않아요. 구글 계정에 로그인하거나 권한을 달라고 하지도 않아요.' })));
       b.appendChild(h('p', { class: 'foot', text: '한장달력\u00a0· 누구나 가져다 쓰는 열린 소스(MIT)' }));
       b.appendChild(h('p', { class: 'foot tiny', text: '서비스 이름은 각 회사의 상표예요. 이 달력은 그 회사들과 관계가 없고, 실제 요금은 각 서비스에서 확인해 주세요.' }));
     }
@@ -2095,6 +2121,18 @@
     commit(dropExample, '예시를 비웠어요');
   }
 
+  // ───────────────────────── 넓은 화면의 옆 설명
+  function buildSide() { // body가 휴대폰 한 대라서 그 밖에 놓는다
+    var q = C.qr(HOME, 10), it = h('aside', { class: 'side', 'aria-label': '한장달력 소개' },
+      h('h1', null, h('span', { text: '모임 가는 날,' }), h('span', { text: '구독료 나가는 날을' }), h('span', { text: '한 장에' })),
+      h('p', { text: '단톡방 공지나 결제 문자를 그대로 붙이면 날짜, 시간, 장소를 읽어서 넣어요. 어느 말을 보고 정했는지 형광펜으로 보여 주고, 애매하면 물어봐요.' }),
+      h('div', { class: 'side-b' }, h('button', { class: 'btn', type: 'button', text: '공지 붙여 보기', onclick: function () { if (!sheets.length) trySample(); } }),
+        h('a', { class: 'btn light', href: 'https://github.com/woocheol33/hanjang-calendar', target: '_blank', rel: 'noopener noreferrer', text: '깃허브에서 보기' })),
+      h('div', { class: 'side-q' }, q ? drawQR(q) : null, h('div', null, h('b', { text: '휴대폰에서 쓰기' }), h('p', { text: '카메라로 비추면 열려요. 브라우저 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 쓸 수 있어요.' }))),
+      h('p', { class: 'side-s', text: '가입도 설치도 없고, 적은 내용은 이 기기에만 남아요.' }));
+    doc0.documentElement.appendChild(it);
+  }
+
   // ───────────────────────── 시작
   function boot() {
     load(); startExample();
@@ -2106,11 +2144,11 @@
     }
     S.prefs.lastMonth = cur; savePrefs();
     $('btn-set').appendChild(icon('gear', 1.8));
-    add($('btn-add'), [icon('plus', 2.8), '넣기']); add($('btn-claude'), [iconTile('spark', '#1c1c1e'), 'AI에게 말하기']); $('btn-claude').addEventListener('click', function () { openClaude(); });
+    add($('btn-add'), [icon('plus', 2.8), h('span', { text: '공지나 문자 붙여 넣기' })]); add($('btn-claude'), [icon('spark', 2)]); $('btn-claude').addEventListener('click', function () { openClaude(); });
     $('btn-add').addEventListener('click', function () { openAdd(); });
     $('btn-set').addEventListener('click', openSettings);
     $('hero').addEventListener('click', function () { if (!S.doc.items.length) { openAdd(); return; } S.prefs.hero = heroMode() === 'meet' ? 'money' : 'meet'; savePrefs(); heroPrev = ''; renderHero(false); });
-    render(); bindDrag();
+    render(); bindDrag(); buildSide();
     if (turn) setTimeout(function () { goMonth(cur); }, 700);
     incoming();
     window.addEventListener('hashchange', incoming);
