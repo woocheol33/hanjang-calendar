@@ -28,25 +28,25 @@
   }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
   var P = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  var ICONS = {
-    book: '<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
-    run: '<circle cx="14.5" cy="5" r="1.8"/><path d="M6 20l3.5-4.5 2-3.5-2.5-2.5 3.5-2 3 3 3 1"/><path d="M11.5 12l3 2.5V20"/>',
-    study: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19.5h19"/>',
-    meal: '<path d="M7 3v7a2 2 0 0 0 2 2v9M5 3v5M9 3v5M11 3v5"/><path d="M17 21V3c-2 1-3 3.500-3 6.500S15 13 17 13"/>',
-    talk: '<path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/>',
-    etc: '<path d="M12 3.500l2.600 5.300 5.900.900-4.250 4.100 1 5.800L12 16.900 6.750 19.600l1-5.800L3.500 9.700l5.900-.900z"/>',
+  var ICONS = { // 모두 이 달력을 위해 24칸 모눈에 새로 그렸다
+    book: '<path d="M5 4h14v16H5zM5 16h14"/><path d="M12 4v8l2-2 2 2V4"/>',
+    run: '<path d="M3 8v10h18v-2c0-3-6-3-9-9L9 9z"/><path d="M3 14.5h8M12.5 11l2-1.5"/>',
+    study: '<path d="M5 5h14v10H5zM2.5 19h19"/>',
+    meal: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7V4M15 7V4"/>',
+    talk: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 10.5h8"/>',
+    etc: '<path d="M6 21V4h12l-3 4 3 4H6"/>',
     gear: '<path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="3"/><circle cx="10" cy="16" r="3"/>',
-    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.500v5M9.500 15h5"/>',
-    left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M5 9l7 7 7-7"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
-    play: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="M10.4 9.3v5.4l4.6-2.7z" fill="currentColor"/>',
-    note: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-    spark: '<path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/>',
-    coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3.500v2M12.500 3.500v2"/>',
-    clinic: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/>',
-    cake: '<path d="M4 20v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6zM12 12V8.500"/><path d="M4 16.500c2.700 1.600 5.300-1.600 8 0s5.300-1.600 8 0M12 5v.010"/>',
-    card: '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 14.500h3"/>',
-    swap: '<path d="M7 4L3.500 7.500 7 11M3.500 7.500h13M17 13l3.500 3.500L17 20M20.500 16.500h-13"/>'
+    cal: '<path d="M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5M12 13v5M9.5 15.5h5"/>',
+    left: '<path d="M14 6l-6 6 6 6"/>', right: '<path d="M10 6l6 6-6 6"/>', down: '<path d="M6 10l6 6 6-6"/>',
+    x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5.5v13M5.5 12h13"/>', check: '<path d="M5 13l4 4L19 8"/>',
+    play: '<path d="M4 10.5h16V20H4zM4 10.5L3 7l16-4 1 3.5zM9 5.5l2 3M14 4.5l2 3"/>',
+    note: '<circle cx="8" cy="17" r="3"/><path d="M11 17V4c1 4 6 3 6 8"/>',
+    spark: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 10.5h.1M12 10.5h.1M16 10.5h.1"/>',
+    coffee: '<path d="M5 7h11v6a5.5 5.5 0 0 1-11 0zM16 9h4v4h-4M4 21h13"/>',
+    clinic: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
+    cake: '<path d="M3 20h18M5 20v-8h14v8M5 15l3.5 2 3.5-2 3.5 2 3.5-2M12 12V8M12 4.5v.1"/>',
+    card: '<path d="M3 6h18v12H3zM3 10h18M6 14.5h4"/>',
+    swap: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>'
   };
   function icon(name, sw) {
     var s = h('span', { 'aria-hidden': 'true', style: 'display:contents' });
@@ -1159,10 +1159,9 @@
   }
   function emptyWord(a) { var w = a[a.length - 1]; return a.join(', ') + (/지$/.test(w) ? ' 알려 주세요' : (C.hasBatchim(w.charAt(w.length - 1)) ? '이' : '가') + ' 비었어요'); }
   /* 문장에서 짐작한 칸. 값은 채워 두고 한 상자에 모아 한 번에 확인받는다. 확인하지 않아도 넣을 수 있다 */
-  var CHECK = { title: '이름', place: '장소', with: '함께하는 사람', date: '날짜', time: '시간', fee: '회비' };
+  var CHECK = { title: '이름', place: '장소', with: '함께하는 사람', date: '날짜', time: '시간', fee: '회비', amount: '금액', repeat: '주기' };
   var ODD_NAME = /여러분|멤버$|안녕|친구들아|얘들아|지냈|클럽장|([가-힣A-Za-z]{3,}).+\1/; // 인사말이거나 같은 말이 두 번 든 이름
-  function weakOf(d) { return d.on === false ? [] : (d.check || []).concat(d.fromText && d.kind === 'meet' && (d.check || []).indexOf('title') < 0 && ODD_NAME.test(d.title || '') ? ['title'] : []).filter(function (f) { return CHECK[f] && filled(d[f]); }); }
-  function weakNames(d) { return weakOf(d).map(function (f) { return CHECK[f]; }); }
+  function weakOf(d) { return d.on === false ? [] : (d.check || []).concat(!d.sure && d.fromText && d.kind === 'meet' && (d.check || []).indexOf('title') < 0 && ODD_NAME.test(d.title || '') ? ['title'] : []).filter(function (f) { return CHECK[f] && filled(d[f]); }); }
   /* 붙인 글에서 이 건의 칸마다 보고 정한 말: {date: '1월 9일(토)', …}. 글이 없으면 null */
   function quotesOf(text, items, d) { // d가 물음의 보기를 넣어 본 사본이면 그 보기의 근거가 나온다
     if (!text) return null;
@@ -1178,13 +1177,13 @@
     var main = h('button', { class: 'mc-main', type: 'button', onclick: function () { api.open(!opened, 'title'); } });
     var edit = h('button', { class: 'mc-btn', type: 'button', onclick: function () { if (!d.on) { d.on = d.swap = true; paint(); onChange(); return; } api.open(!opened); } });
     var drop = one ? null : h('button', { class: 'mc-btn', type: 'button', onclick: function () { d.on = !d.on; d.swap = false; if (!d.on) api.open(false); paint(); onChange(); } });
-    var asks = h('div', { class: 'mc-asks' }), table = h('div', { class: 'evs' }), body = h('div', { class: 'mc-body', hidden: true }), card = h('div', { class: 'mcard' + (one ? ' one' : ''), role: 'group' }, h('div', { class: 'mc-top' }, main, h('div', { class: 'mc-side' }, edit, drop)), asks, table, body), opened = false;
+    var asks = h('div', { class: 'mc-asks' }), look, table = h('div', { class: 'evs' }), body = h('div', { class: 'mc-body', hidden: true }), card = h('div', { class: 'mcard' + (one ? ' one' : ''), role: 'group' }, h('div', { class: 'mc-top' }, main, h('div', { class: 'mc-side' }, edit, drop)), asks, table, body), opened = false;
     function again() { paint(); onChange(); }
     function yd(v) { return (v.slice(0, 4) === nowDate().slice(0, 4) ? '' : v.slice(0, 4) + '년 ') + nb(C.korD(v)); }
     function md(v) { return nb(C.korD(v).replace(/ [^ ]+$/, '')); }
     function tables() { // 저장될 값을 한 줄에 하나씩, 그 옆에 글에서 보고 정한 말을 적는다
       var q = quote && quote(d), has = C.validDate(d.date), weak = weakOf(d), any = 0, same = function (v) { return String(v).replace(/[^가-힣A-Za-z0-9$]/g, '').toLowerCase(); };
-      clear(table);
+      clear(table); look = [];
       function put(k, label, v, qs, calc) { // qs: 근거를 찾아볼 칸. calc: 글에 없을 때 어떻게 정했는지
         if (!v) return;
         var g = q && [].concat(qs || k).map(function (f) { return q[f]; }).filter(Boolean)[0], src = null;
@@ -1194,19 +1193,21 @@
           else if (g) src = h('span', { class: 'ev-q' }, h('mark', { class: 'hl-' + k, text: g.t }));
           else src = h('span', { class: 'ev-q no', text: d.dirty ? '직접 적음' : calc || '글에서 못 찾음' });
         }
-        table.appendChild(h('button', { class: 'ev' + (weak.indexOf(k) >= 0 ? ' weak' : '') + (src ? '' : ' solo'), type: 'button', disabled: !d.on, onclick: function () { api.open(true, k); } }, h('span', { class: 'ev-k', text: label }), h('span', { class: 'ev-v', text: v }), src));
+        var row = h('button', { class: 'ev' + (src ? '' : ' solo'), type: 'button', disabled: !d.on, onclick: function () { api.open(true, k); } }, h('span', { class: 'ev-k', text: label }), h('span', { class: 'ev-v', text: v }), src); if (weak.indexOf(k) >= 0 && !opened) look.push(row); else table.appendChild(row); // 확인받을 줄은 노란 상자로 모은다
       }
+      if (weak.indexOf('title') >= 0) put('title', '이름', d.title);
       var rep = has && d.repeat && d.repeat !== 'none';
       if (d.kind === 'sub') {
         var up = has && d.raise && d.date < d.raise.from && typeof d.amount === 'number'; // 다음 결제는 아직 옛 금액이다
         put('amount', '금액', up ? C.money(d.raise.was, d.currency) + ', ' + md((C.occ(toItem(Object.assign({}, d, { cancelled: null })), d.raise.from, C.addDays(d.raise.from, 400))[0] || { date: d.raise.from }).date) + '부터 ' + C.money(d.amount, d.currency) : typeof d.amount === 'number' ? C.money(d.amount, d.currency) + (d.raise ? ', 그 전 결제는 ' + C.money(d.raise.was, d.currency) : '') : '');
         var same1 = q && q.date && q.repeat && q.date.t === q.repeat.t && d.repeat === 'monthly'; // '매월 3일' 한 마디가 둘 다 말한다
         put('date', '결제일', has && (same1 ? C.repeatText({ kind: 'sub', date: d.date, repeat: 'monthly' }) + ', ' + nb(shortDate(d.date)) + '부터' : yd(d.date)), 0, d.trialEnds ? '체험 다음 날로 셈함' : '셈한 날');
-        if (!same1) put('repeat', '주기', has && /^(monthly|yearly)$/.test(d.repeat) && C.repeatText({ kind: 'sub', date: d.date, repeat: d.repeat }), 0, '구독이라 매달로 봄');
+        if (!same1 || weak.indexOf('repeat') >= 0) put('repeat', '주기', has && /^(monthly|yearly)$/.test(d.repeat) && C.repeatText({ kind: 'sub', date: d.date, repeat: d.repeat }), 0, '구독이라 매달로 봄');
         put('trialEnds', '체험', C.validDate(d.trialEnds) && md(d.trialEnds) + '까지 무료', 0, '셈한 날');
         put('', '끊는 날', C.validDate(d.cancelled) && md(d.cancelled));
       } else {
         put('date', '날짜', has && yd(d.date), 0, rep ? '반복으로 셈함' : '셈한 날'); put('time', '시간', d.time && spanT(d));
+        if (!rep && weak.indexOf('repeat') >= 0) put('repeat', '반복', '한 번만', 0, '반복일 수 있음');
         if (rep) {
           var it = toItem(Object.assign({}, d, { title: d.title || '모임' })), all = it ? C.occ(it, d.date, C.addDays(d.date, 800)) : [];
           put('repeat', '반복', C.repeatText(d) + (C.validDate(d.until) ? ', ' + md(d.until) + '까지' : ''), 0, '글에 적힌 날짜로 셈함');
@@ -1238,13 +1239,12 @@
         var must = b.must.filter(function (w) { return !inAsk.some(function (f) { return { title: '이름', date: sub ? '결제일' : '날짜', time: '시간', amount: '금액', repeat: '결제 주기', trialEnds: '체험 끝나는 날' }[f] === w; }); });
         if (!one && must.length) say(emptyWord(must));
         if (b.may.length) say(emptyWord(b.may), 'mc-s soft');
-        var wk = weakNames(d);
         if (!opened) inAsk.forEach(function (f) { // 물을 것은 카드 안에서 바로 답한다
           var el = h('div', { class: 'f' }); d.redraw = again; d.quote = quote; decorate(el, d, f); if (!el.firstChild) return;
           if (f !== 'repeat' && (!el.querySelector('button') || f === 'title' || f === 'date' || f === 'until')) { if (!el.querySelector('.opts')) el.appendChild(h('div', { class: 'opts' })); el.querySelector('.opts').appendChild(h('button', { class: 'opt line', type: 'button', text: '직접 적기', onclick: function () { api.open(true, f); } })); }
           asks.appendChild(el);
         });
-        if (wk.length) asks.appendChild(h('div', { class: 'mc-ck' }, h('span', { text: (d.mixed ? '한 줄에 일정이 여럿이라 섞였을 수 있어요. ' : '') + wk.join(', ') + (C.hasBatchim(wk[wk.length - 1].slice(-1)) ? '이' : '가') + ' 맞나요?' }), h('button', { type: 'button', text: '맞아요', onclick: function () { d.check = []; again(); } })));
+        if (look.length) asks.appendChild(h('div', { class: 'mc-ck' }, h('div', { class: 'mc-ck-h' }, h('span', { text: d.mixed ? '섞였을 수 있어요. 맞나요?' : look.length > 1 ? '이 ' + look.length + '곳만 봐 주세요' : '이것만 봐 주세요' }), h('button', { type: 'button', text: look.length > 1 ? '다 맞아요' : '맞아요', onclick: function () { d.check = []; d.sure = true; again(); } })), look));
       }
       var nx = d.on && d.addDay && N.filter(function (n) { return n.also && !n.done; })[0]; // 못 넣은 다른 날을 그 자리에서 하나 더 만든다
       if (nx) asks.appendChild(h('button', { class: 'btn sm light add-day', type: 'button', text: md(nx.also) + '에도 넣기', onclick: function () { nx.done = true; d.addDay(nx.also); } }));
@@ -1554,6 +1554,8 @@
       }
       add(out, lost);
       out.appendChild(h('div', { class: 'mc-h' }, h('strong', { text: state.drafts.length + '개를 찾았어요' }), h('span', { text: state.drafts.some(function (d) { return d.dup; }) ? '이미 있는 ' + state.drafts.filter(function (d) { return d.dup; }).length + '개는 빼 뒀어요. 바뀐 것이 있으면 ‘바꾸기’, 따로 넣으려면 ‘하나 더’를 누르세요.' : '맞는지 보고, 틀린 곳은 눌러서 고쳐 주세요.' })));
+      var todo = state.drafts.filter(function (d) { return weakOf(d).length; }); // 여러 건은 위에서 한 번에 넘길 수 있다
+      if (todo.length > 1) out.appendChild(h('button', { class: 'btn sm light all-ok', type: 'button', text: '노란 곳 ' + todo.reduce(function (n, d) { return n + weakOf(d).length; }, 0) + '군데 다 맞아요', onclick: function () { todo.forEach(function (d) { d.check = []; d.sure = true; }); draw(); } }));
       var cards = [], list = h('div', { class: 'mcards' }), openCard = null;
       state.drafts.forEach(function (d, i) {
         cards.push(readCard(d, check, function (me) { var was = openCard; openCard = me; if (was && was !== me) was.open(false); }, ta.value.trim() && (!state.cards || state.from) ? i + 1 : 0, false, quote)); list.appendChild(cards[i].el);

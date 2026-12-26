@@ -513,7 +513,7 @@ html, body { background-color: var(--wall); }
 .mc-s.big { font-size: 16px; font-weight: 600; color: var(--ink); }
 .mcard.one { margin: 0 0 12px; } .mcard.one .mc-t { font-size: 18px; } .mcard.one.open { border-color: transparent; } .mcard.one.open :is(.mc-top, .mc-body) { padding-left: 2px; padding-right: 2px; }
 .mc-asks { padding: 0 14px; } .mc-asks > :last-child { margin-bottom: 12px; } .mc-asks .f { margin: 0 0 8px; padding: 10px 12px; } 
-.mc-ck { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 6px 6px 12px; border-radius: 14px; background: #FFF0A8; font-size: 14px; font-weight: 600; } .mc-ck span { flex: 1; } .mc-ck button { flex: none; padding: 0 14px; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 700; }
+.mc-ck { margin: 0 0 8px; padding: 6px 12px; border-radius: 16px; background: #fff3bf; } .mc-ck-h { display: flex; align-items: center; margin: 0 -6px 2px 0; font-size: 14px; font-weight: 700; } .mc-ck-h span { flex: 1; } .mc-ck .ev + .ev { border-color: #f0dc92; } .mc-ck .ev-q mark { background: #fff; } .mc-ck .ev-k { color: var(--warn-ink); } .all-ok { margin: 0 0 10px; background: #fff3bf; } .mc-ck-h button { flex: none; padding: 0 14px; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 700; }
 .toast { top: auto; transform: translate(-50%, 12px); max-width: min(400px, calc(100vw - 24px)); } .toast span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { .toast { font-size: 13px; padding-left: 14px; gap: 2px; letter-spacing: -.02em; } }
 /* 짧은 화면에는 달력과 단추 사이에 빈 자리가 없다. 달력을 가리지 않게 단추 자리에 잠깐 띄운다 */
@@ -521,7 +521,7 @@ html, body { background-color: var(--wall); }
 
 
 /* ── 11차: 글자 크기는 한 픽셀 단위 단계로, 누르는 자리 44, 근거를 나란히 */
-.opt, .mc-btn, .mc-ck button, .kept button, .toast button, .thing-b button, .src-f button, .askp-h button, .told-f button, .pick .edit, .notice button { min-height: 44px; }
+.opt, .mc-btn, .mc-ck-h button, .kept button, .toast button, .thing-b button, .src-f button, .askp-h button, .told-f button, .pick .edit, .notice button { min-height: 44px; }
 .opt { border-radius: 22px; padding: 0 16px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px #d9a441; } .opt.line { background: none; box-shadow: none; color: var(--ink2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 0 2px; margin: -4px 0 -8px; } .opt:active { background: #fff3d1; }
 .seg button { min-height: 40px; } .name button { width: 32px; height: 34px; } .slip-x { width: 44px; height: 44px; } .sheet-h .icon-btn { width: 44px; height: 44px; margin: -3px 0; } .top .icon-btn { width: 44px; height: 44px; top: 6px; } .ex-chip { height: 44px; top: 6px; border-radius: 22px; } .top .brand { height: 44px; border-radius: 22px; }
 .btn.sm { min-height: 48px; border-radius: 24px; }
@@ -534,7 +534,7 @@ html, body { background-color: var(--wall); }
 .ev { align-items: center; min-height: 44px; padding: 7px 0; font-size: 15px; line-height: 1.4; } .ev + .ev { border-top: 1px solid var(--soft); } .ev.solo .ev-v { grid-column: 2 / 4; } .ev:active { opacity: .6; }
 .ev-k { font-size: 13px; color: var(--ink3); } .ev-v { font-weight: 650; overflow-wrap: anywhere; } .ev-q { font-size: 14px; color: var(--ink2); overflow-wrap: anywhere; }
 .ev-q mark { color: var(--ink); padding: 1px 4px; margin: 0 -4px; border-radius: 4px 2px 5px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(transparent 8%, var(--hl) 8% 92%, transparent 92%); }
-.ev-q.ok { display: flex; align-items: center; gap: 4px; color: #17603f; } .ev-q.ok svg { width: 14px; height: 14px; flex: none; } .ev-q.no { color: var(--warn-ink); font-weight: 600; } .ev.weak { background: #fff6d6; box-shadow: -8px 0 #fff6d6, 8px 0 #fff6d6; }
+.ev-q.ok { display: flex; align-items: center; gap: 4px; color: #17603f; } .ev-q.ok svg { width: 14px; height: 14px; flex: none; } .ev-q.no { color: var(--warn-ink); font-weight: 600; }
 .mcard.off .evs { display: none; } .mcard.one .evs { margin-bottom: 8px; }
 .mc-asks .f.ask { margin: 0 0 10px; padding: 12px 14px 14px; border-radius: 18px; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #e2a336; } .mc-asks .q { font-size: 15px; margin: 0 0 8px; }
 .notice.bad { justify-content: space-between; margin: 10px 0 4px; padding: 10px 12px 10px 16px; border-radius: 18px; background: #ffe3e4; color: #8c1d18; font-size: 14px; font-weight: 600; } .notice.bad button { background: #fff; color: #8c1d18; font-weight: 700; border-radius: 22px; padding: 0 16px; text-decoration: none; white-space: nowrap; }

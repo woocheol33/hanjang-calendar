@@ -57,7 +57,33 @@ def squeeze(s):
                 out.pop()
         out.append(tok)
         prev, i = tok, i + len(tok)
-    return "".join(out)
+    out = shorten(out)
+    return "".join({"true": "!0", "false": "!1"}.get(x, x) if x in ("true", "false") and not is_key(out, i) else x for i, x in enumerate(out))
+
+
+def is_key(out, i):
+    """x.이름 이거나 {이름: …} 의 이름인가. 이런 이름은 밖에서도 부르니 바꾸지 않는다"""
+    a = next((x for x in reversed(out[max(0, i - 3):i]) if x.strip()), "")
+    b = next((x for x in out[i + 1:i + 4] if x.strip()), "")
+    return a == "." or b == ":" and a in ("{", ",")
+
+
+def shorten(out):
+    """파일 안에서만 쓰는 긴 함수 이름을 짧게 바꾼다. 원래 이름은 src에 있다"""
+    names = [out[i + 2] for i in range(len(out) - 3) if out[i] == "function" and out[i + 1] == " " and out[i + 3] == "(" and len(out[i + 2]) > 3]
+    have, new, n = set(out), {}, 0
+    for k in sorted(set(names), key=lambda k: (-out.count(k), k)):
+        while True:
+            s, q = "", n
+            while True:
+                s, q = "abcdefghijklmnopqrstuvwxyz"[q % 26] + s, q // 26 - 1
+                if q < 0:
+                    break
+            n += 1
+            if "$" + s not in have:
+                break
+        new[k] = "$" + s
+    return [new[x] if x in new and not is_key(out, i) else x for i, x in enumerate(out)]
 
 
 def page(pwa):

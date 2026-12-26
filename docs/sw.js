@@ -1,5 +1,5 @@
 /* 한장달력: 한 번 연 뒤에는 인터넷이 없어도 열리게 화면 파일을 기기에 담아 둔다. 자료는 건드리지 않는다. */
-var CACHE = 'hanjang-f8bf92fd66';
+var CACHE = 'hanjang-2890ffdb40';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
