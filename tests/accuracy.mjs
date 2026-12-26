@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14 } from './accuracy_cases.mjs';
+import { SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15 } from './accuracy_cases.mjs';
 
-export const NOW = '2026-12-24T22:00:00+09:00', SETS = [SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14];
+export const NOW = '2026-12-24T22:00:00+09:00', SETS = [SET1, SET2, SET3, SET4, SET5, SET6, SET7, SET8, SET9, SET10, SET11, SET12, SET13, SET14, SET15];
 const plain = x => (x || '').replace(/['"]/g, '').trim();
 const hit = (want, got) => want instanceof RegExp ? want.test(got || '') : want.map(x => x === null ? '' : plain(x)).includes(plain(got));
 export function judge(C, text, want) {
@@ -56,5 +56,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ctx = { console, TextEncoder, TextDecoder, btoa, atob, Blob, Response, CompressionStream, DecompressionStream, Uint8Array, module: {} };
   vm.createContext(ctx);
   vm.runInContext(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/core.js'), 'utf8') + ';this.Core=Core;', ctx);
-  measure(ctx.Core, process.argv.includes('-v')).forEach((c, i) => console.log(`${i + 1}묶음 30개: 맞음 ${c.맞음}, 되물음 ${c.되물음}, 틀림 ${c.틀림} (알려 준 것 ${c.알림}, 말없이 ${c.틀림 - c.알림}) / 맞았는데 "맞나요?"를 띄운 것 ${c.표시}`));
+  measure(ctx.Core, process.argv.includes('-v')).forEach((c, i) => console.log(`${i + 1}묶음 ${SETS[i].length}개: 맞음 ${c.맞음}, 되물음 ${c.되물음}, 틀림 ${c.틀림} (알려 준 것 ${c.알림}, 말없이 ${c.틀림 - c.알림}) / 맞았는데 "맞나요?"를 띄운 것 ${c.표시}`));
 }
