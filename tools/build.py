@@ -57,7 +57,7 @@ def squeeze(s):
                 out.pop()
         out.append(tok)
         prev, i = tok, i + len(tok)
-    out = shorten(out)
+    out = arrows(shorten(out))
     return "".join({"true": "!0", "false": "!1"}.get(x, x) if x in ("true", "false") and not is_key(out, i) else x for i, x in enumerate(out))
 
 
@@ -69,8 +69,9 @@ def is_key(out, i):
 
 
 def shorten(out):
-    """파일 안에서만 쓰는 긴 함수 이름을 짧게 바꾼다. 원래 이름은 src에 있다"""
+    """파일 안에서만 쓰는 긴 함수와 말 목록 이름을 짧게 바꾼다. 원래 이름은 src에 있다"""
     names = [out[i + 2] for i in range(len(out) - 3) if out[i] == "function" and out[i + 1] == " " and out[i + 3] == "(" and len(out[i + 2]) > 3]
+    names += [x for i, x in enumerate(out) if re.fullmatch(r"[A-Z][A-Z_0-9]{3,}", x) and out[max(0, i - 2)] == "var" and out[i + 1:i + 2] == ["="]]  # 대문자로 적은 말 목록 이름도
     have, new, n = set(out), {}, 0
     for k in sorted(set(names), key=lambda k: (-out.count(k), k)):
         while True:
@@ -84,6 +85,47 @@ def shorten(out):
                 break
         new[k] = "$" + s
     return [new[x] if x in new and not is_key(out, i) else x for i, x in enumerate(out)]
+
+
+def arrows(out):
+    """값만 돌려주는 이름 없는 함수를 짧게 적는다: function (a) { return a.b; } → a=>a.b
+    this나 arguments를 쓰는 함수, 앞뒤가 괄호나 쉼표로 막히지 않은 함수는 그대로 둔다"""
+    pair, open_ = {}, []
+    for i, x in enumerate(out):
+        if x in ("(", "[", "{"):
+            open_.append(i)
+        elif x in (")", "]", "}"):
+            pair[open_.pop()] = i
+    out, at = list(out), len(out)
+    for i in range(at - 1, -1, -1):
+        if out[i] != "function" or i + 1 >= at or out[i + 1] not in ("(", " "):
+            continue
+        a = i + 1 if out[i + 1] == "(" else i + 2
+        if out[a] != "(" or not i or out[i - 1] not in ("(", ",", "=", ":"):
+            continue
+        z = pair[a]
+        b = z + 1 if out[z + 1] == "{" else z + 2
+        if out[b] != "{":
+            continue
+        e = pair[b]
+        after = next((x for x in out[e + 1:] if x), "")
+        if after not in (")", ",", ";", "]", "}") or "this" in out[b:e] or "arguments" in out[b:e]:
+            continue
+        args = [x for x in out[a + 1:z] if x.strip()]
+        head = args if len(args) == 1 else ["("] + args + [")"]
+        body = [k for k in range(b + 1, e) if out[k].strip()]
+        n, plain = 0, bool(body) and out[body[0]] == "return" and len(body) > 1
+        for k in body:
+            n += (out[k] in ("(", "[", "{")) - (out[k] in (")", "]", "}"))
+            if n == 0 and out[k] in (";", ","):
+                plain = False
+        if plain and out[body[1]] != "{" and "\n" not in out[b:e]:
+            new = head + ["=>"] + out[body[1]:e]
+        else:
+            new = head + ["=>"] + out[b:e + 1]
+        # 자리 번호가 어긋나지 않게 빈 조각으로 길이를 맞춘다
+        out[i:e + 1] = new + [""] * (e + 1 - i - len(new))
+    return [x for x in out if x]
 
 
 def page(pwa):
